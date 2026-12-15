@@ -1,0 +1,3 @@
+Proposition 5.1 passed 108 variance brackets and 108 exact gap matches.
+Corollary 5.1 passed 15 variance brackets for a(t) = 1-t.
+The reduced weight held in 4 reflected examples where the full pointwise weight fails.

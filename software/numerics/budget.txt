@@ -1,0 +1,4 @@
+adjacent: 54 exact gap equalities with 0 < variance excess <= e
+terminal: 54 exact gap equalities with 0 < variance excess <= e
+diffuse: 54 exact gap equalities with 0 < variance excess <= e
+162 rational cases passed, including slope, W1, squared W2 and Winf checks.

@@ -1,0 +1,8 @@
+Infinite spike band, q = 2^(-e), delta = q^10
+Lower bounds refer to the constructed slope error / sqrt(delta/k).
+n=1  e=  4  variance bracket passed  ratio > 2^(-2)
+n=2  e= 12  variance bracket passed  ratio > 2^(2)
+n=3  e= 36  variance bracket passed  ratio > 2^(14)
+n=4  e=108  variance bracket passed  ratio > 2^(50)
+n=5  e=324  variance bracket passed  ratio > 2^(158)
+Five exact rational brackets. All tail bounds passed.

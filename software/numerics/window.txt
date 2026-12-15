@@ -1,0 +1,6 @@
+Uniform loss, exact rational computations in the reflected band [1,2]
+280 budgets at or above lambda_a, 840 additions
+Slope, mean raw error, W1, squared W2, fourth power of W4 and Winf
+40 free-switch deletions at the exact variance ceiling
+32 active-ceiling deletions below the free switch
+Minimum-ceiling exclusions and all scale comparisons passed.

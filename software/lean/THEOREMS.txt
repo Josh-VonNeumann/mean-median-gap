@@ -1,0 +1,1061 @@
+def Gram.comparison : ↥Gram.E → ℝ → Set ↥Gram.E :=
+fun f δ =>
+  {g |
+    Gram.Increasing g ∧
+      Gram.Centered g ∧
+        ∀ (t : ℝ),
+          0 ≤ t → t ≤ 1 → ∫ (x : ℝ) in Set.Ioc t 1, ↑↑f x ∂Gram.μ - t * δ ≤ ∫ (x : ℝ) in Set.Ioc t 1, ↑↑g x ∂Gram.μ}
+def Gram.Increasing : ↥Gram.E → Prop :=
+fun u => ∃ q, MonotoneOn q (Set.Ioo 0 1) ∧ ↑↑u =ᵐ[Gram.μ] q
+def Gram.Centered : ↥Gram.E → Prop :=
+fun u => ∫ (x : ℝ), ↑↑u x ∂Gram.μ = 0
+def Prescribed.scores.{u_1} : {E : Type u_1} → [inst : NormedAddCommGroup E] → Set E → E → ℝ → Set ℝ :=
+fun {E} [NormedAddCommGroup E] C f v => {s | ∃ g ∈ C, ‖g‖ ^ 2 = v ∧ ‖f - g‖ ^ 2 = s}
+def Gram.loss : ↥Gram.E → ℝ → ℝ :=
+fun f b => ∫ (x : ℝ), ↑↑f x * max (↑↑f x - b) 0 ∂Gram.μ
+def Sparse.reference : ℝ → ℝ :=
+fun p => ∑' (i : ℕ) (j : ℕ), Sparse.entry p i j
+def Switch.InBand : (ℝ → ℝ) → Prop :=
+fun Q => ∀ (u v : ℝ), u ≤ v → v - u ≤ Q v - Q u ∧ Q v - Q u ≤ 2 * (v - u)
+def Sharp.moment : ↥Gram.E → ℝ → ℝ :=
+fun u p => ∫ (x : ℝ), |↑↑u x| ^ p ∂Gram.μ
+def Sharp.FiniteMoment : ↥Gram.E → ℝ → Prop :=
+fun u p => MeasureTheory.Integrable (fun x => |↑↑u x| ^ p) Gram.μ
+def Sharp.Common : ↥Gram.E → ↥Gram.E → ↥Gram.E → ℝ → Prop :=
+fun f g H δ =>
+  Gram.Increasing f ∧
+    Gram.Centered f ∧
+      g ∈ Gram.comparison f δ ∧
+        ‖g‖ ^ 2 = ‖f‖ ^ 2 ∧ Gram.Increasing H ∧ Gram.Centered H ∧ Gram.Increasing (H - f) ∧ Gram.Increasing (H - g)
+Gram.prescribed_positive {f : ↥Gram.E} (hf : Gram.Increasing f) (hc : Gram.Centered f) {δ : ℝ} (hd : 0 < δ) :
+  ∃ b,
+    ∫ (x : ℝ), max (↑↑f x - b) 0 ∂Gram.μ = δ ∧
+      ∀ (v : ℝ),
+        ((∃ g ∈ Gram.comparison f δ, ‖g‖ ^ 2 = v) ↔ ‖Gram.truncate f b δ‖ ^ 2 ≤ v) ∧
+          (‖Gram.truncate f b δ‖ ^ 2 ≤ v →
+            IsLUB (Prescribed.scores (Gram.comparison f δ) f v) (v - ‖f‖ ^ 2 + 2 * Gram.loss f b))
+Gram.prescribed_at_cutoff {f : ↥Gram.E} (hf : Gram.Increasing f) (hc : Gram.Centered f) {b δ : ℝ}
+  (hb : ∫ (x : ℝ), max (↑↑f x - b) 0 ∂Gram.μ = δ) (v : ℝ) :
+  ((∃ g ∈ Gram.comparison f δ, ‖g‖ ^ 2 = v) ↔ ‖Gram.truncate f b δ‖ ^ 2 ≤ v) ∧
+    (‖Gram.truncate f b δ‖ ^ 2 ≤ v →
+      IsLUB (Prescribed.scores (Gram.comparison f δ) f v) (v - ‖f‖ ^ 2 + 2 * Gram.loss f b))
+Gram.prescribed_zero {f : ↥Gram.E} (hf : Gram.Increasing f) (hc : Gram.Centered f) (v : ℝ) :
+  ((∃ g ∈ Gram.comparison f 0, ‖g‖ ^ 2 = v) ↔ ‖f‖ ^ 2 ≤ v) ∧
+    (‖f‖ ^ 2 ≤ v → IsLUB (Prescribed.scores (Gram.comparison f 0) f v) (v - ‖f‖ ^ 2))
+Gram.attained_at_cutoff {f : ↥Gram.E} (hf : Gram.Strict f) (hc : Gram.Centered f) {b δ : ℝ}
+  (hb : ∫ (x : ℝ), max (↑↑f x - b) 0 ∂Gram.μ = δ) (v : ℝ) :
+  v - ‖f‖ ^ 2 + 2 * Gram.loss f b ∈ Prescribed.scores (Gram.comparison f δ) f v ↔ v = ‖Gram.truncate f b δ‖ ^ 2
+Gram.attained_zero {f : ↥Gram.E} (hf : Gram.Strict f) (hc : Gram.Centered f) (v : ℝ) :
+  v - ‖f‖ ^ 2 ∈ Prescribed.scores (Gram.comparison f 0) f v ↔ v = ‖f‖ ^ 2
+RankCone.exact_comparison {δ a : ℝ} {f h : ↥Gram.E} (hf : RankCone.Inc Gram.k f) (H : RankCone.Clip Gram.k f h δ a)
+  (v : ℝ) :
+  ((∃ g ∈ RankCone.admissible Gram.k f δ, ‖g‖ ^ 2 = v) ↔ ‖h‖ ^ 2 ≤ v) ∧
+    (‖h‖ ^ 2 ≤ v → IsLUB (Prescribed.scores (RankCone.admissible Gram.k f δ) f v) (‖f - h‖ ^ 2 + v - ‖h‖ ^ 2))
+Sharp.phi_covariance {p : ℝ} {f u : ↥Gram.E} (hp : 2 < p) (ifn : Gram.Increasing f) (ic : Gram.Centered f)
+  (iun : Gram.Increasing u) (uc : Gram.Centered u) (hf : Sharp.FiniteMoment f p) (hu : Sharp.FiniteMoment u p) :
+  Sharp.mass u / 2 * ∫ (x : ℝ), Sharp.pospow f p x ∂Gram.μ ≤ ∫ (x : ℝ), Sharp.phi p (↑↑f x) * ↑↑u x ∂Gram.μ
+Sharp.quantitative_moment {p : ℝ} {f u : ↥Gram.E} (hp : 2 < p) (ifn : Gram.Increasing f) (ic : Gram.Centered f)
+  (iun : Gram.Increasing u) (uc : Gram.Centered u) (h : Sharp.FiniteMoment (f + u) p) :
+  Sharp.moment f p + p * (Sharp.mass u / 2) * ∫ (x : ℝ), Sharp.pospow f p x ∂Gram.μ ≤ Sharp.moment (f + u) p
+Sharp.envelope_finite {f g H : ↥Gram.E} {δ p : ℝ} (hp : 2 < p) (hd : 0 ≤ δ) (hf : Gram.Increasing f)
+  (hc : Gram.Centered f) (hg : g ∈ Gram.comparison f δ) (hv : ‖g‖ ^ 2 = ‖f‖ ^ 2) (hH : Gram.Centered H)
+  (iu : Gram.Increasing (H - f)) (ig : Gram.Increasing (H - g)) (hm : Sharp.FiniteMoment H p) :
+  ‖f - g‖ ^ 2 ≤ 2 * δ ^ ((p - 2) / (p - 1)) * Sharp.moment H p ^ (1 / (p - 1))
+Sharp.envelope_two {f g H : ↥Gram.E} (hf : Gram.Increasing f) (hc : Gram.Centered f) (hg : Gram.Increasing g)
+  (hcg : Gram.Centered g) (hu : Gram.Increasing (H - f)) (hw : Gram.Increasing (H - g)) : ‖f - g‖ ^ 2 ≤ ‖H‖ ^ 2
+Sharp.envelope_infty {f g H : ↥Gram.E} {δ B : ℝ} (hf : Gram.Increasing f) (hc : Gram.Centered f)
+  (hg : g ∈ Gram.comparison f δ) (hv : ‖g‖ ^ 2 = ‖f‖ ^ 2) (hd : 0 ≤ δ) (hH : Gram.Centered H)
+  (hu : Gram.Increasing (H - f)) (hB : ∀ᵐ (x : ℝ) ∂Gram.μ, |↑↑H x| ≤ B) : ‖f - g‖ ^ 2 ≤ 2 * B * δ
+Sharp.best_finite {p C : ℝ} (hp : 2 < p) (hC : C < 2) :
+  ∀ᶠ (δ : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+    0 < δ ∧
+      ∃ f g H,
+        Sharp.Common f g H δ ∧
+          Sharp.FiniteMoment H p ∧ C * δ ^ ((p - 2) / (p - 1)) * Sharp.moment H p ^ (1 / (p - 1)) < ‖f - g‖ ^ 2
+Sharp.best_two {C : ℝ} (hC : C < 1) :
+  ∀ᶠ (δ : ℝ) in nhdsWithin 0 (Set.Ioi 0), 0 < δ ∧ ∃ f g H, Sharp.Common f g H δ ∧ C * ‖H‖ ^ 2 < ‖f - g‖ ^ 2
+Sharp.best_infty {C : ℝ} (hC : C < 2) :
+  ∀ᶠ (δ : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+    0 < δ ∧ ∃ f g H B, Sharp.Common f g H δ ∧ (∀ᵐ (x : ℝ) ∂Gram.μ, |↑↑H x| ≤ B) ∧ C * B * δ < ‖f - g‖ ^ 2
+Sparse.jump_norm_summable {p : ℝ} (hp : 2 ≤ p) :
+  Summable fun n => Sparse.jump n (Sparse.time n) * Sparse.rank p (Sparse.time n) ^ (1 / p)
+Sparse.common_variance {p : ℝ} (hp : 2 ≤ p) (n : ℕ) :
+  Sparse.variance (Sparse.removed p n) (Sparse.rank p (Sparse.time n)) (Sparse.right p n)
+      (Sparse.jump n (Sparse.time n)) =
+    Sparse.reference p
+Sparse.fixed_variance_sharpness {p : ℝ} (hp : 2 ≤ p) (C slope ε : ℝ) (hC : 0 < C) (hl : (p - 2) / (2 * p - 2) < slope)
+  (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    let e := Sparse.rank p (Sparse.time n);
+    let a := Sparse.jump n (Sparse.time n);
+    ∃ k ∈ Set.Icc 1 2,
+      Sparse.variance (Sparse.removed p n) e (Sparse.left p n) (k * a) = Sparse.reference p ∧
+        Sparse.deficit e a k ∈ Set.Ioo 0 ε ∧ C * Sparse.deficit e a k ^ slope < √(Sparse.distanceSq e a k)
+Switch.moving_switch (q : ℝ) (h0 : 0 < q) (hq : q ≤ 1 / 4) :
+  ∃ t ∈ Set.Icc (1 / 3) (1 / 2),
+    Switch.InBand (Switch.reference q) ∧
+      Switch.InBand (Switch.competitor q t) ∧
+        Switch.variance (Switch.competitor q t) = Switch.variance (Switch.reference q) ∧
+          Switch.variance (Switch.reference q) = 37 / 192 - q ^ 2 * (7 / 8 - q + q ^ 2 / 4) ∧
+            Switch.gap (Switch.reference q) - Switch.gap (Switch.competitor q t) ∈ Set.Icc (q ^ 3 / 3) (q ^ 3) ∧
+              Switch.centeredDistSq (Switch.competitor q t) (Switch.reference q) ∈ Set.Icc (q ^ 3 / 8) (q ^ 3 / 4)
+Switch.fixed_peak (x : ℝ) (h0 : 0 < x) (hx : x ≤ 1 / 4) :
+  ∃ t ∈ Set.Icc 0 1,
+    Switch.InBand Switch.peak ∧
+      Switch.InBand (Switch.perturb x t) ∧
+        Switch.variance (Switch.perturb x t) = Switch.variance Switch.peak ∧
+          Switch.variance Switch.peak = 37 / 192 ∧
+            Switch.gap Switch.peak - Switch.gap (Switch.perturb x t) ∈ Set.Icc (x ^ 2 / 2) (x ^ 2) ∧
+              Switch.centeredDistSq (Switch.perturb x t) Switch.peak ∈ Set.Icc (x ^ 3 / 12) (2 * x ^ 3 / 3)
+def Canc.changeQ : (ℝ → ℝ) → ℝ → ℝ :=
+fun f x => ∫ (t : ℝ), ((if t < x then 1 else 0) - (1 - t)) * f t ∂Gram.μ
+def Canc.energy : (ℝ → ℝ) → ℝ :=
+fun g => ∫ (x : ℝ), Canc.changeQ g x ^ 2 ∂Gram.μ
+def Canc.deficit : ℝ → (ℝ → ℝ) → (ℝ → ℝ) → ℝ :=
+fun m g h => -∫ (t : ℝ), Canc.gapWeight m t * (g t - h t) ∂Gram.μ
+def Canc.pot : (ℝ → ℝ) → ℝ → ℝ :=
+fun S t => ∫ (s : ℝ), (min t s - t * s) * S s ∂Gram.μ
+def Canc.near : ℝ → ℝ → ℝ :=
+fun τ t => min t (min |t - τ| (1 - t))
+def Canc.error : ℝ → (ℝ → ℝ) → ℝ :=
+fun τ f => ∫ (t : ℝ), Canc.near τ t * |f t| ∂Gram.μ
+def Canc.gapWeight : ℝ → ℝ → ℝ :=
+fun m t => if t < m then -t else 1 - t
+Canc.changeQ_mean_zero {f : ℝ → ℝ} (hf : MeasureTheory.Integrable f Gram.μ) : ∫ (x : ℝ), Canc.changeQ f x ∂Gram.μ = 0
+Canc.variance_identity {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hh : MeasureTheory.Integrable h Gram.μ) :
+  ∫ (t : ℝ), Canc.pot (fun s => g s + h s) t * (g t - h t) ∂Gram.μ =
+    ∫ (x : ℝ), Canc.changeQ g x ^ 2 ∂Gram.μ - ∫ (x : ℝ), Canc.changeQ h x ^ 2 ∂Gram.μ
+Canc.adj_lower {S : ℝ → ℝ} {A t u : ℝ} (_hA : 0 < A) (hS : MeasureTheory.Integrable S Gram.μ)
+  (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ S s) (hu : u ∈ Set.Ico 0 1) (ht : t ∈ Set.Ico 0 1) (hut : u ≤ t) :
+  A * (t - u) ≤ Canc.adj S t - Canc.adj S u
+Canc.pot_lip {S : ℝ → ℝ} {A B t u : ℝ} (hA : 0 < A) (hS : MeasureTheory.Integrable S Gram.μ)
+  (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ S s) (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, S s ≤ 2 * B) (ht : t ∈ Set.Icc 0 1)
+  (hu : u ∈ Set.Icc 0 1) : |Canc.pot S t - Canc.pot S u| ≤ B * |t - u|
+Canc.changeQ_dual {f : ℝ → ℝ} (hf : MeasureTheory.Integrable f Gram.μ) :
+  ∃ u,
+    MeasureTheory.Integrable u Gram.μ ∧
+      (∀ᵐ (x : ℝ) ∂Gram.μ, |u x| ≤ 1) ∧
+        ∫ (x : ℝ), |Canc.changeQ f x| ∂Gram.μ =
+          ∫ (t : ℝ), (∫ (x : ℝ), ((if t < x then 1 else 0) - (1 - t)) * u x ∂Gram.μ) * f t ∂Gram.μ
+Canc.mass_bound16 {f : ℝ → ℝ} {τ : ℝ} (hf : MeasureTheory.Integrable f Gram.μ) (h : ∀ᵐ (t : ℝ) ∂Gram.μ, |f t| ≤ 1) :
+  (∫ (t : ℝ), |f t| ∂Gram.μ) ^ 2 ≤ 16 * Canc.error τ f
+Canc.project_test {f D V : ℝ → ℝ} {A B τ e : ℝ} (hf : MeasureTheory.Integrable f Gram.μ) (hA : 0 < A) (hB : 0 ≤ B)
+  (ht : τ ∈ Set.Icc 0 1) (dz : D 0 = 0) (do' : D 1 = 0) (vz : V 0 = 0) (vo : V 1 = 0)
+  (dl : ∀ t ∈ Set.Icc 0 1, ∀ s ∈ Set.Icc 0 1, |D t - D s| ≤ 2 * |t - s|)
+  (vl : ∀ t ∈ Set.Icc 0 1, ∀ s ∈ Set.Icc 0 1, |V t - V s| ≤ B * |t - s|) (db : |D τ| ≤ 2 * τ * (1 - τ))
+  (vb : A * τ * (1 - τ) ≤ V τ) (hv : |∫ (t : ℝ), V t * f t ∂Gram.μ| ≤ A * e) :
+  |∫ (t : ℝ), D t * f t ∂Gram.μ| ≤ (2 + 2 * B / A) * Canc.error τ f + 2 * e
+Canc.cancellation {f S : ℝ → ℝ} {A B e τ : ℝ} (hf : MeasureTheory.Integrable f Gram.μ)
+  (hS : MeasureTheory.Integrable S Gram.μ) (hA : 0 < A) (hB : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ S s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, S s ≤ 2 * B) (ht : τ ∈ Set.Icc 0 1) (hv : |∫ (t : ℝ), Canc.pot S t * f t ∂Gram.μ| ≤ A * e) :
+  ∫ (x : ℝ), |Canc.changeQ f x| ∂Gram.μ ≤ (2 + 2 * B / A) * Canc.error τ f + 2 * e
+Canc.energy_cancel {g h : ℝ → ℝ} {A B τ e : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (ht : τ ∈ Set.Icc 0 1) (hv : |Canc.energy g - Canc.energy h| ≤ A * e) :
+  ∫ (x : ℝ), |Canc.changeQ g x - Canc.changeQ h x| ∂Gram.μ ≤ ((2 + 2 * B / A) * Canc.error τ fun t => g t - h t) + 2 * e
+Canc.weighted_error {S f : ℝ → ℝ} {A B m τ e δ : ℝ} (hf : MeasureTheory.Integrable f Gram.μ)
+  (hS : MeasureTheory.Integrable S Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ S s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, S s ≤ 2 * B) (hm : 0 < m) (hmτ : m ≤ τ) (hτ : τ < 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ f t) ∧ (m ≤ t → t ≤ τ → f t ≤ 0)) (he : 0 ≤ e)
+  (hv : |∫ (t : ℝ), Canc.pot S t * f t ∂Gram.μ| ≤ A * e) (hd : -∫ (t : ℝ), Canc.gapWeight m t * f t ∂Gram.μ ≤ δ) :
+  A / B * (1 - τ) / 2 * Canc.error τ f ≤ δ + e / m
+Canc.switch_bound {g h : ℝ → ℝ} {A B m τ e δ : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ < 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0)) (he : 0 ≤ e)
+  (hv : |Canc.energy g - Canc.energy h| ≤ A * e) (hd : Canc.deficit m g h ≤ δ) :
+  ∫ (x : ℝ), |Canc.changeQ g x - Canc.changeQ h x| ∂Gram.μ ≤
+    (2 + 2 * B / A) * ((δ + e / m) / (A / B * (1 - τ) / 2)) + 2 * e
+Canc.joint_upper {g h : ℝ → ℝ} {A B m τ e δ : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ ≤ 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0))
+  (hlimit : ∀ᵐ (t : ℝ) ∂Gram.μ, |g t - h t| ≤ 1) (he : 0 ≤ e) (hv : |Canc.energy g - Canc.energy h| ≤ A * e)
+  (hd : Canc.deficit m g h ≤ δ) :
+  let J₀ := min (δ + (1 - τ) ^ 2) (B / A * (τ - m) + 2 * e);
+  let X := if τ < 1 then min J₀ ((δ + e / m) / (A / B * (1 - τ) / 2)) else J₀;
+  let Y := if τ < 1 then min (2 * J₀) ((2 + 2 * B / A) * ((δ + e / m) / (A / B * (1 - τ) / 2)) + 2 * e) else 2 * J₀;
+  (∫ (t : ℝ), |g t - h t| ∂Gram.μ) ^ 2 ≤ 16 * X ∧
+    ∫ (x : ℝ), |Canc.changeQ g x - Canc.changeQ h x| ∂Gram.μ ≤ Y ∧
+      (∫ (x : ℝ), (Canc.changeQ g x - Canc.changeQ h x) ^ 2 ∂Gram.μ) ^ 2 ≤ 16 * X * Y ^ 2
+def Canc.scaleSq : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun m τ δ e =>
+  let D := min ((√δ + (1 - τ)) ^ 2) (τ - m + e);
+  if τ < 1 then min D ((δ + e) / (1 - τ)) else D
+Canc.joint_rates {g h : ℝ → ℝ} {A B m τ e δ η : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ ≤ 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0))
+  (hlimit : ∀ᵐ (t : ℝ) ∂Gram.μ, |g t - h t| ≤ 1) (he : 0 ≤ e) (hv : |Canc.energy g - Canc.energy h| ≤ A * e)
+  (hd : Canc.deficit m g h ≤ δ) (hd0 : 0 ≤ δ) (hη : 0 < η) (hηm : η ≤ m) (hm1 : m ≤ 1) :
+  let C := 20 * (B / A) ^ 2 / η;
+  let L₂ := Canc.scaleSq m τ δ e;
+  (∫ (t : ℝ), |g t - h t| ∂Gram.μ) ^ 2 ≤ 16 * C * L₂ ∧
+    ∫ (x : ℝ), |Canc.changeQ g x - Canc.changeQ h x| ∂Gram.μ ≤ C * L₂ ∧
+      (∫ (x : ℝ), (Canc.changeQ g x - Canc.changeQ h x) ^ 2 ∂Gram.μ) ^ 2 ≤ 16 * C ^ 3 * L₂ ^ 3
+Canc.ceiling_loss {g h : ℝ → ℝ} {A B m τ δ : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ < 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0))
+  (hlimit : ∀ᵐ (t : ℝ) ∂Gram.μ, |g t - h t| ≤ 1) (hd : Canc.deficit m g h ≤ δ) (hd0 : 0 ≤ δ) :
+  Canc.energy h - Canc.energy g ≤ B * min δ ((τ - m) / 4)
+Canc.peak_loss {g h : ℝ → ℝ} {A B m δ : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ 1 < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ 1 → g t - h t ≤ 0))
+  (hd : Canc.deficit m g h ≤ δ) : |Canc.energy g - Canc.energy h| ≤ B * δ
+Canc.ceiling_rates {g h : ℝ → ℝ} {A B m τ δ η : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ ≤ 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0))
+  (hlimit : ∀ᵐ (t : ℝ) ∂Gram.μ, |g t - h t| ≤ 1) (hceil : τ < 1 → Canc.energy g ≤ Canc.energy h)
+  (hd : Canc.deficit m g h ≤ δ) (hd0 : 0 ≤ δ) (hdm : δ ≤ 1 - m) (hη : 0 < η) (hηm : η ≤ m) :
+  let C := 20 * (B / A) ^ 2 / η * (1 + B / A);
+  let L₂ := Canc.scaleSq m τ δ 0;
+  (∫ (t : ℝ), |g t - h t| ∂Gram.μ) ^ 2 ≤ 16 * C * L₂ ∧
+    ∫ (x : ℝ), |Canc.changeQ g x - Canc.changeQ h x| ∂Gram.μ ≤ C * L₂ ∧
+      (∫ (x : ℝ), (Canc.changeQ g x - Canc.changeQ h x) ^ 2 ∂Gram.μ) ^ 2 ≤ 16 * C ^ 3 * L₂ ^ 3
+structure Canc.Band.Bounds (a b : ℝ → ℝ) (A B : ℝ) : Prop
+number of parameters: 4
+fields:
+  Canc.Band.Bounds.pos : 0 < A
+  Canc.Band.Bounds.le : A ≤ B
+  Canc.Band.Bounds.left : MeasureTheory.Integrable a Gram.μ
+  Canc.Band.Bounds.right : MeasureTheory.Integrable b Gram.μ
+  Canc.Band.Bounds.band : ∀ᵐ (t : ℝ) ∂Gram.μ, A ≤ a t ∧ a t ≤ b t ∧ b t ≤ B ∧ b t - a t ≤ 1
+constructor:
+  Canc.Band.Bounds.mk {a b : ℝ → ℝ} {A B : ℝ} (pos : 0 < A) (le : A ≤ B) (left : MeasureTheory.Integrable a Gram.μ)
+    (right : MeasureTheory.Integrable b Gram.μ)
+    (band : ∀ᵐ (t : ℝ) ∂Gram.μ, A ≤ a t ∧ a t ≤ b t ∧ b t ≤ B ∧ b t - a t ≤ 1) : Canc.Band.Bounds a b A B
+def Canc.Band.Fits : (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun a b g => MeasureTheory.Integrable g Gram.μ ∧ ∀ᵐ (t : ℝ) ∂Gram.μ, a t ≤ g t ∧ g t ≤ b t
+def Canc.Band.BestAt : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun a b m v h =>
+  Canc.Band.Fits a b h ∧
+    Canc.energy h = v ∧
+      ∀ (g : ℝ → ℝ),
+        Canc.Band.Fits a b g →
+          Canc.energy g = v →
+            Canc.Band.score m g ≤ Canc.Band.score m h ∧ (Canc.Band.score m h ≤ Canc.Band.score m g → g =ᵐ[Gram.μ] h)
+def Canc.Band.arc : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ :=
+fun a b m τ => (Set.Ioc m τ).piecewise b a
+def Canc.Band.upperArc : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ :=
+fun a b m τ => Canc.Band.turn (Canc.Band.arc (Canc.Band.turn b) (Canc.Band.turn a) (1 - m) τ)
+def Canc.Band.score : ℝ → (ℝ → ℝ) → ℝ :=
+fun m g => ∫ (t : ℝ), Canc.gapWeight m t * g t ∂Gram.μ
+def Canc.Band.OnArc : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun a b m r τ h => τ ≤ 1 ∧ r ≤ τ ∧ (r = m ∧ h = Canc.Band.arc a b m τ ∨ r = 1 - m ∧ h = Canc.Band.upperArc a b m τ)
+def Canc.Band.Within : ℝ → ℝ → ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun m A δ e g h => Canc.Band.score m h - Canc.Band.score m g ∈ Set.Icc 0 δ ∧ |Canc.energy g - Canc.energy h| ≤ A * e
+def Canc.Band.Small : ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun C L₂ g h =>
+  Canc.Band.massSq g h ≤ 16 * C * L₂ ∧ Canc.Band.first g h ≤ C * L₂ ∧ Canc.Band.fourth g h ≤ 16 * C ^ 3 * L₂ ^ 3
+def Canc.Band.Large : ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun ρ T g h =>
+  ρ ^ 2 * T ≤ Canc.Band.massSq g h ∧ ρ * T / 16 ≤ Canc.Band.first g h ∧ ρ ^ 4 * T ^ 3 / 4096 ≤ Canc.Band.fourth g h
+def Canc.Band.Windows : ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun η ρ A B c =>
+  ∀ {r τ δ e : ℝ} {T : (ℝ → ℝ) → ℝ → ℝ},
+    η ≤ r →
+      r ≤ 1 - η →
+        r ≤ τ →
+          τ ≤ 1 →
+            0 ≤ δ →
+              δ ≤ η ^ 2 / 4 →
+                0 ≤ e →
+                  e ≤ η ^ 2 / 4 →
+                    Canc.BlockModel r τ ρ A B T → Canc.Window (Canc.BlockSet r τ ρ A δ e T) ρ (c * Canc.scaleSq r τ δ e)
+def Canc.Band.Estimates : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun a b m r τ η ρ A B c h =>
+  ∀ {δ e : ℝ},
+    0 ≤ δ →
+      δ ≤ η ^ 2 / 4 →
+        0 ≤ e →
+          e ≤ η ^ 2 / 4 →
+            (∀ (g : ℝ → ℝ),
+                Canc.Band.Fits a b g →
+                  Canc.Band.score m h - Canc.Band.score m g ≤ δ →
+                    |Canc.energy g - Canc.energy h| ≤ A * e →
+                      Canc.Band.Small (20 * (B / A) ^ 2 / η) (Canc.scaleSq r τ δ e) g h) ∧
+              ∃ g,
+                Canc.Band.Fits a b g ∧ Canc.Band.Within m A δ e g h ∧ Canc.Band.Large ρ (c * Canc.scaleSq r τ δ e) g h
+def Canc.Band.trials : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ → ℝ → Set ℝ :=
+fun a b m v A δ e =>
+  {x |
+    ∃ h g,
+      Canc.Band.BestAt a b m v h ∧
+        Canc.Band.Fits a b g ∧
+          Canc.Band.score m h - Canc.Band.score m g ≤ δ ∧ |Canc.energy g - v| ≤ A * e ∧ x = Canc.Band.fourth g h}
+def Canc.Band.allTrials : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ → Set ℝ :=
+fun a b m A δ e => {x | ∃ v, x ∈ Canc.Band.trials a b m v A δ e}
+def Canc.Band.OrdersAt : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun a b m r τ η ρ A B c h =>
+  ∀ {δ e : ℝ},
+    0 ≤ δ →
+      δ ≤ η ^ 2 / 4 →
+        0 ≤ e →
+          e ≤ η ^ 2 / 4 →
+            let C := 20 * (B / A) ^ 2 / η;
+            let L₂ := Canc.scaleSq r τ δ e;
+            (∀ (g : ℝ → ℝ),
+                Canc.Band.Fits a b g →
+                  Canc.Band.score m h - Canc.Band.score m g ≤ δ →
+                    |Canc.energy g - Canc.energy h| ≤ A * e →
+                      Canc.OrdersUpper (fun x => Canc.changeQ g x - Canc.changeQ h x) (C + 4 * √C) √L₂) ∧
+              ∃ g,
+                Canc.Band.Fits a b g ∧
+                  Canc.Band.Within m A δ e g h ∧
+                    Canc.OrdersLower (fun x => Canc.changeQ g x - Canc.changeQ h x) ρ (√(c * L₂) / 4)
+def Canc.Band.CeilingOrders : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun a b m τ η ρ A B c V h =>
+  ∀ {δ : ℝ},
+    0 ≤ δ →
+      δ ≤ η ^ 2 / 4 →
+        let C := 20 * (B / A) ^ 2 / η * (1 + B / A);
+        let L₂ := Canc.scaleSq m τ δ 0;
+        (∀ (g : ℝ → ℝ),
+            Canc.Band.Fits a b g →
+              Canc.Band.score m h - Canc.Band.score m g ≤ δ →
+                Canc.energy g ≤ V → Canc.OrdersUpper (fun x => Canc.changeQ g x - Canc.changeQ h x) (C + 4 * √C) √L₂) ∧
+          ∃ g,
+            Canc.Band.Fits a b g ∧
+              Canc.Band.score m h - Canc.Band.score m g ∈ Set.Icc 0 δ ∧
+                Canc.energy g = Canc.energy h ∧
+                  Canc.OrdersLower (fun x => Canc.changeQ g x - Canc.changeQ h x) ρ (√(c * L₂) / 4)
+def Canc.Window : Set (ℝ → ℝ) → ℝ → ℝ → Prop :=
+fun S ρ T =>
+  ∃ f ∈ S,
+    MeasureTheory.Integrable f Gram.μ ∧
+      ∃ a b c, 0 ≤ a ∧ a ≤ b ∧ b ≤ 1 ∧ ρ ≤ |c| ∧ T ≤ (b - a) ^ 2 ∧ ∀ᵐ (t : ℝ) ∂Gram.μ, t ∈ Set.Ioc a b → f t = c
+def Canc.AdmissibleBlock : ℝ → ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun m τ ρ f =>
+  MeasureTheory.Integrable f Gram.μ ∧
+    ∀ᵐ (t : ℝ) ∂Gram.μ, |f t| ≤ ρ ∧ (t ≤ m ∨ τ < t → 0 ≤ f t) ∧ (m < t → t ≤ τ → f t ≤ 0)
+structure Canc.BlockModel (m τ ρ A B : ℝ) (T : (ℝ → ℝ) → ℝ → ℝ) : Prop
+number of parameters: 6
+fields:
+  Canc.BlockModel.band : ∀ (f : ℝ → ℝ), Canc.AdmissibleBlock m τ ρ f → Roots.Band A B (T f)
+  Canc.BlockModel.iso : ∀ (f g : ℝ → ℝ), ∀ᵐ (t : ℝ) ∂Gram.μ, |T f t - T g t| = |f t - g t|
+constructor:
+  Canc.BlockModel.mk {m τ ρ A B : ℝ} {T : (ℝ → ℝ) → ℝ → ℝ}
+    (band : ∀ (f : ℝ → ℝ), Canc.AdmissibleBlock m τ ρ f → Roots.Band A B (T f))
+    (iso : ∀ (f g : ℝ → ℝ), ∀ᵐ (t : ℝ) ∂Gram.μ, |T f t - T g t| = |f t - g t|) : Canc.BlockModel m τ ρ A B T
+def Canc.BlockSet : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ((ℝ → ℝ) → ℝ → ℝ) → Set (ℝ → ℝ) :=
+fun m τ ρ A δ e T =>
+  {f |
+    Canc.AdmissibleBlock m τ ρ f ∧
+      -∫ (t : ℝ), Canc.gapWeight m t * f t ∂Gram.μ ∈ Set.Icc 0 δ ∧ |∫ (t : ℝ), Canc.pot (T f) t * f t ∂Gram.μ| ≤ A * e}
+def Canc.OrdersUpper : (ℝ → ℝ) → ℝ → ℝ → Prop :=
+fun Z K L =>
+  (∀ (x : ℝ), |Z x| ≤ K * L) ∧
+    ∀ (p : ℝ),
+      1 ≤ p →
+        MeasureTheory.Integrable (fun x => |Z x| ^ p) Gram.μ ∧
+          ∫ (x : ℝ), |Z x| ^ p ∂Gram.μ ≤ (K * L) ^ p * L ∧ (∫ (x : ℝ), |Z x| ^ p ∂Gram.μ) ^ p⁻¹ ≤ K * L ^ (1 + p⁻¹)
+def Canc.OrdersLower : (ℝ → ℝ) → ℝ → ℝ → Prop :=
+fun Z ρ L =>
+  (∀ (D : ℝ), 0 ≤ D → (∀ᵐ (x : ℝ) ∂Gram.μ, |Z x| ≤ D) → ρ * L ≤ D) ∧
+    ∀ (p : ℝ),
+      1 ≤ p →
+        MeasureTheory.Integrable (fun x => |Z x| ^ p) Gram.μ ∧
+          (ρ * L) ^ p * L ≤ ∫ (x : ℝ), |Z x| ^ p ∂Gram.μ ∧ ρ * L ^ (1 + p⁻¹) ≤ (∫ (x : ℝ), |Z x| ^ p ∂Gram.μ) ^ p⁻¹
+def Canc.anchored : (ℝ → ℝ) → ℝ → ℝ :=
+fun f x => ∫ (t : ℝ), (Set.Iio x).indicator f t ∂Gram.μ
+def Canc.kernelMoment : (ℝ → ℝ) → ℝ :=
+fun S => ∫ (s : ℝ), s * (1 - s) * S s ∂Gram.μ
+def Canc.tailMass : (ℝ → ℝ) → ℝ → ℝ :=
+fun S u => ∫ (s : ℝ), (1 - s) * (Set.Ioi u).indicator S s ∂Gram.μ
+def Canc.effectiveFloor : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun η h₀ β B => min (η ^ 3 * min h₀ β / 4) (β ^ 2 / (8 * B))
+def RankOT.costs : MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ → Set ℝ :=
+fun P R => {v | ∃ π, π.fst = P ∧ π.snd = R ∧ ∫ (z : ℝ × ℝ), (z.1 - z.2) ^ 2 ∂π = v}
+def RankOT.W2sq : MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ → ℝ :=
+fun P R => sInf (RankOT.costs P R)
+def RankOT.law : (ℝ → ℝ) → MeasureTheory.Measure ℝ :=
+fun g => MeasureTheory.Measure.map (Canc.changeQ g) Gram.μ
+def RankOT.quantile : MeasureTheory.Measure ℝ → ℝ → ℝ :=
+fun P m => sInf {x | m ≤ P.real (Set.Iic x)}
+def RankOT.gap : MeasureTheory.Measure ℝ → ℝ → ℝ :=
+fun P m => ∫ (x : ℝ), x ∂P - RankOT.quantile P m
+def RankOT.second : MeasureTheory.Measure ℝ → ℝ :=
+fun P => ∫ (x : ℝ), x ^ 2 ∂P
+def RankOT.family : (ℝ → ℝ) → (ℝ → ℝ) → Set (MeasureTheory.Measure ℝ) :=
+fun a b => {P | ∃ g, Canc.Band.Fits a b g ∧ P = RankOT.law g}
+def RankOT.maximizer : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → MeasureTheory.Measure ℝ → Prop :=
+fun a b m v P =>
+  P ∈ RankOT.family a b ∧
+    RankOT.second P = v ∧ ∀ R ∈ RankOT.family a b, RankOT.second R = v → RankOT.gap R m ≤ RankOT.gap P m
+def RankOT.lawTrials : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ → ℝ → Set ℝ :=
+fun a b m v A δ e =>
+  {x |
+    ∃ P R,
+      RankOT.maximizer a b m v P ∧
+        R ∈ RankOT.family a b ∧
+          RankOT.gap P m - RankOT.gap R m ≤ δ ∧ |RankOT.second R - v| ≤ A * e ∧ x = RankOT.W2sq R P ^ 2}
+def RankOT.allLawTrials : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ → Set ℝ :=
+fun a b m A δ e => {x | ∃ v, x ∈ RankOT.lawTrials a b m v A δ e}
+def RankOT.Monge : (ℝ → ℝ → ℝ) → Prop :=
+fun c => ∀ (x x' y y' : ℝ), x ≤ x' → y ≤ y' → c x' y' - c x y' ≤ c x' y - c x y
+def RankOT.generalCosts : (ℝ → ℝ → ℝ) → MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ → Set ℝ :=
+fun c P R => {v | ∃ π, π.fst = P ∧ π.snd = R ∧ ∫ (z : ℝ × ℝ), c z.1 z.2 ∂π = v}
+def RankOT.Wp : MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ → ℝ → ℝ :=
+fun P Q p => sInf (RankOT.generalCosts (fun x y => |x - y| ^ p) P Q) ^ p⁻¹
+def RankOT.maxBudgets : MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ → Set ℝ :=
+fun P R => {D | 0 ≤ D ∧ ∃ π, π.fst = P ∧ π.snd = R ∧ ∀ᵐ (z : ℝ × ℝ) ∂π, |z.1 - z.2| ≤ D}
+def RankOT.rankBudgets : (ℝ → ℝ) → (ℝ → ℝ) → Set ℝ :=
+fun Q R => {D | 0 ≤ D ∧ ∀ᵐ (u : ℝ) ∂Gram.μ, |Q u - R u| ≤ D}
+def RankOT.Winfty : MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ → ℝ :=
+fun P R => sInf (RankOT.maxBudgets P R)
+def RankOT.upperLaw : MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ → ℝ → ℝ → Prop :=
+fun P Q K L => RankOT.Winfty P Q ≤ K * L ∧ ∀ (p : ℝ), 1 ≤ p → RankOT.Wp P Q p ≤ K * L ^ (1 + p⁻¹)
+def RankOT.lowerLaw : MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ → ℝ → ℝ → Prop :=
+fun P Q ρ D => ρ * D ≤ RankOT.Winfty P Q ∧ ∀ (p : ℝ), 1 ≤ p → ρ * D ^ (1 + p⁻¹) ≤ RankOT.Wp P Q p
+def RankOT.belowMax : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → MeasureTheory.Measure ℝ → Prop :=
+fun a b m V P =>
+  P ∈ RankOT.family a b ∧
+    RankOT.second P ≤ V ∧ ∀ Q ∈ RankOT.family a b, RankOT.second Q ≤ V → RankOT.gap Q m ≤ RankOT.gap P m
+def Insurance.excess : ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → ℝ :=
+fun m ℓ g h => Canc.deficit m g h + ℓ * (Canc.energy g - Canc.energy h)
+def Insurance.distSq : (ℝ → ℝ) → (ℝ → ℝ) → ℝ :=
+fun g h => Canc.energy fun s => g s - h s
+def Insurance.first : ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → ℝ :=
+fun m ℓ g h => ∫ (t : ℝ), (2 * ℓ * Canc.pot h t - Canc.gapWeight m t) * (g t - h t) ∂Gram.μ
+def Insurance.residual : ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → ℝ :=
+fun m γ g h => ∫ (t : ℝ), (Canc.pot h t - γ * Canc.gapWeight m t) * (g t - h t) ∂Gram.μ
+def Insurance.Signs : ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun m τ g h => ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0)
+def Insurance.gamma : (ℝ → ℝ) → ℝ → ℝ :=
+fun h τ => if τ < 1 then Canc.adj h τ else ∫ (t : ℝ), t * h t ∂Gram.μ
+def Insurance.Supports : ℝ → ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun m τ β h => (m < τ → 2 * β * Insurance.gamma h τ ≤ 1) ∧ (τ < 1 → 1 ≤ 2 * β * Insurance.gamma h τ)
+def Insurance.arc : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ :=
+fun a b m τ => (Set.Ioc m τ).piecewise b a
+structure Roots.Band (A B : ℝ) (S : ℝ → ℝ) : Prop
+number of parameters: 3
+fields:
+  Roots.Band.integrable : MeasureTheory.Integrable S Gram.μ
+  Roots.Band.lo : ∀ᵐ (t : ℝ) ∂Gram.μ, 2 * A ≤ S t
+  Roots.Band.hi : ∀ᵐ (t : ℝ) ∂Gram.μ, S t ≤ 2 * B
+constructor:
+  Roots.Band.mk {A B : ℝ} {S : ℝ → ℝ} (integrable : MeasureTheory.Integrable S Gram.μ)
+    (lo : ∀ᵐ (t : ℝ) ∂Gram.μ, 2 * A ≤ S t) (hi : ∀ᵐ (t : ℝ) ∂Gram.μ, S t ≤ 2 * B) : Roots.Band A B S
+def Roots.mass : (ℝ → ℝ) → ℝ → ℝ → ℝ :=
+fun S a b => ∫ (t : ℝ) in a..b, Canc.pot S t
+def AtomicTail.K : ℝ → ℝ → ℝ :=
+fun t s => min s t - s * t
+def AtomicTail.weight : ℝ → ℝ → ℝ :=
+fun m s => if s < m then -s else if m < s then 1 - s else 0
+def AtomicTail.rightTest : ℝ → ℝ → ℝ :=
+fun t z => if z < 1 then AtomicTail.K t z / (1 - z) else t
+def AtomicTail.leftTest : ℝ → ℝ → ℝ :=
+fun t z => AtomicTail.rightTest (1 - t) (1 - z)
+def AtomicTail.First : ℝ → ℝ → ℝ → ℝ → Prop :=
+fun m z s d => (s ≤ m → d ≤ 0) ∧ (m < s → s < z → 0 ≤ d) ∧ (z < s → d ≤ 0)
+def AtomicTail.Third : ℝ → ℝ → ℝ → ℝ → Prop :=
+fun m z s d => (m ≤ s → 0 ≤ d) ∧ (s < m → z < s → d ≤ 0) ∧ (s < z → 0 ≤ d)
+def AtomicTail.Middle : ℝ → ℝ → ℝ → Prop :=
+fun m s d => (s < m → d ≤ 0) ∧ (m < s → 0 ≤ d)
+def AtomicTail.tailDiff : MeasureTheory.Measure ℝ → (ℝ → ℝ) → ℝ → ℝ :=
+fun β f t => ∫ (s : ℝ), AtomicTail.K t s * f s ∂AtomicTail.ranks β
+def AtomicTail.gapDiff : MeasureTheory.Measure ℝ → (ℝ → ℝ) → ℝ → ℝ :=
+fun β f m => ∫ (s : ℝ), AtomicTail.weight m s * f s ∂AtomicTail.ranks β
+Canc.Band.best_exists {a b : ℝ → ℝ} {A B m : ℝ} (H : Canc.Band.Bounds a b A B) (hm : 0 < m) (hm1 : m < 1) {v : ℝ}
+  (hv : Canc.energy a ≤ v) (hv' : v ≤ Canc.energy b) :
+  (∃ τ ∈ Set.Icc m 1, Canc.Band.BestAt a b m v (Canc.Band.arc a b m τ)) ∨
+    ∃ τ ∈ Set.Icc (1 - m) 1, Canc.Band.BestAt a b m v (Canc.Band.upperArc a b m τ)
+Canc.Band.feasible_energy {a b : ℝ → ℝ} {A B m : ℝ} (H : Canc.Band.Bounds a b A B) (hm : 0 < m) (hm1 : m < 1) (v : ℝ) :
+  (∃ g, Canc.Band.Fits a b g ∧ Canc.energy g = v) ↔ Canc.energy a ≤ v ∧ v ≤ Canc.energy b
+Canc.Band.ceiling_exists {a b : ℝ → ℝ} {A B m : ℝ} (H : Canc.Band.Bounds a b A B) (hm : 0 < m) (hm1 : m ≤ 1) {V : ℝ}
+  (hv : Canc.energy a ≤ V) :
+  ∃ τ ∈ Set.Icc m 1,
+    Canc.Band.BestBelow a b m V (Canc.Band.arc a b m τ) ∧
+      Canc.energy (Canc.Band.arc a b m τ) = min V (Canc.energy (Canc.Band.arc a b m 1))
+Canc.Band.lower_distance {a b : ℝ → ℝ} {A B m τ : ℝ} (H : Canc.Band.Bounds a b A B) (hm : 0 < m) (hmτ : m ≤ τ)
+  (ht : τ ≤ 1) {w : ℝ} (hw : 0 < w) (hgap : ∀ᵐ (t : ℝ) ∂Gram.μ, w ≤ b t - a t) :
+  A * w / 6 * (1 - τ) ^ 2 ≤ |Canc.energy (Canc.Band.arc a b m τ) - Canc.energy (Canc.Band.arc a b m 1)| ∧
+    |Canc.energy (Canc.Band.arc a b m τ) - Canc.energy (Canc.Band.arc a b m 1)| ≤ B / 2 * (1 - τ) ^ 2
+Canc.Band.upper_distance {a b : ℝ → ℝ} {A B m τ : ℝ} (H : Canc.Band.Bounds a b A B) (hm : m < 1) (hmτ : 1 - m ≤ τ)
+  (ht : τ ≤ 1) {w : ℝ} (hw : 0 < w) (hgap : ∀ᵐ (t : ℝ) ∂Gram.μ, w ≤ b t - a t) :
+  A * w / 6 * (1 - τ) ^ 2 ≤ |Canc.energy (Canc.Band.upperArc a b m τ) - Canc.energy (Canc.Band.arc a b m 1)| ∧
+    |Canc.energy (Canc.Band.upperArc a b m τ) - Canc.energy (Canc.Band.arc a b m 1)| ≤ B / 2 * (1 - τ) ^ 2
+Canc.Band.lower_of_window {a b : ℝ → ℝ} {A B m τ ρ T δ e : ℝ} (H : Canc.Band.Bounds a b A B)
+  (hw : ∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) (hρ : 0 ≤ ρ) (hT : 0 ≤ T)
+  (hwin : Canc.Window (Canc.BlockSet m τ ρ A δ e (Canc.Band.addSum (Canc.Band.arc a b m τ))) ρ T) :
+  ∃ g,
+    Canc.Band.Fits a b g ∧
+      Canc.Band.Within m A δ e g (Canc.Band.arc a b m τ) ∧ Canc.Band.Large ρ T g (Canc.Band.arc a b m τ)
+Canc.Band.upper_of_window {a b : ℝ → ℝ} {A B m τ ρ T δ e : ℝ} (H : Canc.Band.Bounds a b A B)
+  (hw : ∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) (hρ : 0 ≤ ρ) (hT : 0 ≤ T)
+  (hwin :
+    Canc.Window
+      (Canc.BlockSet (1 - m) τ ρ A δ e
+        (Canc.Band.subSum (Canc.Band.arc (Canc.Band.turn b) (Canc.Band.turn a) (1 - m) τ)))
+      ρ T) :
+  ∃ g,
+    Canc.Band.Fits a b g ∧
+      Canc.Band.Within m A δ e g (Canc.Band.upperArc a b m τ) ∧ Canc.Band.Large ρ T g (Canc.Band.upperArc a b m τ)
+Canc.Band.sharp_band {η R : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 2) (hR : 0 < R) :
+  ∃ c,
+    0 < c ∧
+      ∀ {a b : ℝ → ℝ} {m v ρ A B : ℝ},
+        Canc.Band.Bounds a b A B →
+          R * B ≤ A →
+            0 < ρ →
+              ρ ≤ 1 →
+                (∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) →
+                  η ≤ m →
+                    m ≤ 1 - η →
+                      Canc.energy a ≤ v →
+                        v ≤ Canc.energy b →
+                          ∃ r τ h,
+                            Canc.Band.OnArc a b m r τ h ∧
+                              Canc.Band.BestAt a b m v h ∧
+                                (A * ρ / 6 * (1 - τ) ^ 2 ≤ |v - Canc.energy (Canc.Band.arc a b m 1)| ∧
+                                    |v - Canc.energy (Canc.Band.arc a b m 1)| ≤ B / 2 * (1 - τ) ^ 2) ∧
+                                  Canc.Band.Estimates a b m r τ η ρ A B c h
+Canc.Band.sharp_orders {η R : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 2) (hR : 0 < R) :
+  ∃ c,
+    0 < c ∧
+      ∀ {a b : ℝ → ℝ} {m v ρ A B : ℝ},
+        Canc.Band.Bounds a b A B →
+          R * B ≤ A →
+            0 < ρ →
+              ρ ≤ 1 →
+                (∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) →
+                  η ≤ m →
+                    m ≤ 1 - η →
+                      Canc.energy a ≤ v →
+                        v ≤ Canc.energy b →
+                          ∃ r τ h,
+                            Canc.Band.OnArc a b m r τ h ∧
+                              Canc.Band.BestAt a b m v h ∧ Canc.Band.OrdersAt a b m r τ η ρ A B c h
+Canc.Band.sharp_ceiling_orders {η R : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 2) (hR : 0 < R) :
+  ∃ c,
+    0 < c ∧
+      ∀ {a b : ℝ → ℝ} {m V ρ A B : ℝ},
+        Canc.Band.Bounds a b A B →
+          R * B ≤ A →
+            0 < ρ →
+              ρ ≤ 1 →
+                (∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) →
+                  η ≤ m →
+                    m ≤ 1 - η →
+                      Canc.energy a ≤ V →
+                        ∃ τ ∈ Set.Icc m 1,
+                          Canc.Band.BestBelow a b m V (Canc.Band.arc a b m τ) ∧
+                            Canc.energy (Canc.Band.arc a b m τ) = min V (Canc.energy (Canc.Band.arc a b m 1)) ∧
+                              Canc.Band.CeilingOrders a b m τ η ρ A B c V (Canc.Band.arc a b m τ)
+Canc.Band.trial_sup {a b h : ℝ → ℝ} {A B η m r τ ρ c δ e v : ℝ} (hh : Canc.Band.BestAt a b m v h)
+  (E : Canc.Band.Estimates a b m r τ η ρ A B c h) (hd : 0 ≤ δ) (hd' : δ ≤ η ^ 2 / 4) (he : 0 ≤ e)
+  (he' : e ≤ η ^ 2 / 4) :
+  ρ ^ 4 * (c * Canc.scaleSq r τ δ e) ^ 3 / 4096 ≤ sSup (Canc.Band.trials a b m v A δ e) ∧
+    sSup (Canc.Band.trials a b m v A δ e) ≤ 16 * (20 * (B / A) ^ 2 / η) ^ 3 * Canc.scaleSq r τ δ e ^ 3
+Canc.Band.fixed_trial {a b h : ℝ → ℝ} {A B η m r τ ρ c δ v : ℝ} (hh : Canc.Band.BestAt a b m v h)
+  (E : Canc.Band.Estimates a b m r τ η ρ A B c h) (hd : 0 ≤ δ) (hd' : δ ≤ η ^ 2 / 4) (ht : τ < 1) (hs : δ ≤ (1 - τ) ^ 3)
+  (hz : δ ≤ (1 - τ) * (τ - r)) :
+  ρ ^ 4 * (c * (δ / (1 - τ))) ^ 3 / 4096 ≤ sSup (Canc.Band.trials a b m v A δ 0) ∧
+    sSup (Canc.Band.trials a b m v A δ 0) ≤ 16 * (20 * (B / A) ^ 2 / η) ^ 3 * (δ / (1 - τ)) ^ 3
+Canc.Band.peak_trial {a b h : ℝ → ℝ} {A B η m r ρ c δ v : ℝ} (hh : Canc.Band.BestAt a b m v h)
+  (E : Canc.Band.Estimates a b m r 1 η ρ A B c h) (hd : 0 ≤ δ) (hd' : δ ≤ η ^ 2 / 4) (hz : δ ≤ 1 - r) :
+  ρ ^ 4 * (c * δ) ^ 3 / 4096 ≤ sSup (Canc.Band.trials a b m v A δ 0) ∧
+    sSup (Canc.Band.trials a b m v A δ 0) ≤ 16 * (20 * (B / A) ^ 2 / η) ^ 3 * δ ^ 3
+Canc.Band.sharp_uniform {η R : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 2) (hR : 0 < R) :
+  ∃ c,
+    0 < c ∧
+      ∀ {a b : ℝ → ℝ} {m ρ A B δ e u : ℝ},
+        Canc.Band.Bounds a b A B →
+          R * B ≤ A →
+            0 < ρ →
+              ρ ≤ 1 →
+                (∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) →
+                  η ≤ m →
+                    m ≤ 1 - η →
+                      0 ≤ δ →
+                        δ ≤ η ^ 2 / 4 →
+                          0 ≤ e →
+                            e ≤ η ^ 2 / 4 →
+                              0 < u →
+                                δ + e = u ^ 3 →
+                                  u + u ^ 2 ≤ 1 - m →
+                                    ρ ^ 4 * c ^ 3 / 4096 * (δ + e) ^ 2 ≤ sSup (Canc.Band.allTrials a b m A δ e) ∧
+                                      sSup (Canc.Band.allTrials a b m A δ e) ≤
+                                        1024 * (20 * (B / A) ^ 2 / η) ^ 3 * (δ + e) ^ 2
+Canc.Band.worst_necessary {a b h : ℝ → ℝ} {A B η m r τ ρ c δ e v : ℝ} (H : Canc.Band.Bounds a b A B) (hη : 0 < η)
+  (hρ : 0 < ρ) (ha : Canc.Band.OnArc a b m r τ h) (hh : Canc.Band.BestAt a b m v h)
+  (hlo : A * ρ / 6 * (1 - τ) ^ 2 ≤ |v - Canc.energy (Canc.Band.arc a b m 1)|)
+  (hhi : |v - Canc.energy (Canc.Band.arc a b m 1)| ≤ B / 2 * (1 - τ) ^ 2)
+  (E : Canc.Band.Estimates a b m r τ η ρ A B c h) (hd : 0 ≤ δ) (hd' : δ ≤ η ^ 2 / 4) (he : 0 ≤ e) (he' : e ≤ η ^ 2 / 4)
+  {u d : ℝ} (hu : 0 < u) (hdp : 0 < d) (hs : δ + e = u ^ 3) (htiny : 4 * u ≤ d ^ 2)
+  (hlarge : 16 * (20 * (B / A) ^ 2 / η) ^ 3 * ((d * u) ^ 2) ^ 3 ≤ sSup (Canc.Band.trials a b m v A δ e)) :
+  A * ρ / 6 * (d * u / 2) ^ 2 ≤ |v - Canc.energy (Canc.Band.arc a b m 1)| ∧
+    |v - Canc.energy (Canc.Band.arc a b m 1)| * d ^ 4 ≤ B / 2 * u ^ 2
+Canc.Band.worst_sufficient {a b h : ℝ → ℝ} {A B η m r τ ρ c δ e v : ℝ} (H : Canc.Band.Bounds a b A B) (hρ : 0 < ρ)
+  (hc : 0 < c) (hr : r ≤ 1 - η) (ha : Canc.Band.OnArc a b m r τ h) (hh : Canc.Band.BestAt a b m v h)
+  (hlo : A * ρ / 6 * (1 - τ) ^ 2 ≤ |v - Canc.energy (Canc.Band.arc a b m 1)|)
+  (hhi : |v - Canc.energy (Canc.Band.arc a b m 1)| ≤ B / 2 * (1 - τ) ^ 2)
+  (E : Canc.Band.Estimates a b m r τ η ρ A B c h) (hd : 0 ≤ δ) (hd' : δ ≤ η ^ 2 / 4) (he : 0 ≤ e) (he' : e ≤ η ^ 2 / 4)
+  {u d : ℝ} (hu : 0 < u) (hdp : 0 < d) (hs : δ + e = u ^ 3) (htiny : u / d ^ 2 + (d * u) ^ 2 ≤ η)
+  (hl : B / 2 * (d * u) ^ 2 ≤ |v - Canc.energy (Canc.Band.arc a b m 1)|)
+  (hupp : |v - Canc.energy (Canc.Band.arc a b m 1)| * d ^ 4 ≤ A * ρ / 6 * u ^ 2) :
+  ρ ^ 4 * (c * (d * u) ^ 2) ^ 3 / 4096 ≤ sSup (Canc.Band.trials a b m v A δ e)
+Canc.Band.anchor_upper {m τ A B η δ : ℝ} {g a b : ℝ → ℝ} (H : Canc.Band.Bounds a b A B) (hg : Canc.Band.Fits a b g)
+  (hη : 0 < η) (hm : η ≤ m) (hmt : m ≤ τ) (ht : τ ≤ 1) (hd : 0 ≤ δ) (hdm : δ ≤ 1 - m)
+  (hceil : τ < 1 → Canc.energy g ≤ Canc.energy (Canc.Band.arc a b m τ))
+  (hgap : Canc.Band.score m (Canc.Band.arc a b m τ) - Canc.Band.score m g ≤ δ) :
+  let C := 20 * (B / A) ^ 2 / η * (1 + B / A);
+  let f := fun t => g t - Canc.Band.arc a b m τ t;
+  0 ≤ Canc.anchored f m ∧ Canc.anchored f m ^ 2 ≤ (4 + 16 * C) * min δ (τ - m)
+Canc.Band.anchor_lower {m τ A B η ρ δ : ℝ} {a b : ℝ → ℝ} (H : Canc.Band.Bounds a b A B) (hρ : 0 < ρ) (hρ' : ρ ≤ 1)
+  (hw : ∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) (hη : 0 < η) (hη' : η ≤ 1 / 2) (hm : η ≤ m) (hm' : m ≤ 1 - η) (ht : τ ≤ 1)
+  (hd : 0 < min δ (τ - m)) (hd' : δ ≤ η ^ 2 / 4) :
+  let k := min (min (1 / 2) (η / 2)) (A / (16 * B));
+  let L₂ := ρ ^ 2 * (k * √(A / B * η)) ^ 2 * min δ (τ - m);
+  ∃ g,
+    Canc.Band.Fits a b g ∧
+      Canc.Band.Within m A δ 0 g (Canc.Band.arc a b m τ) ∧
+        (∀ x ∈ Set.Icc (η / 2) m, L₂ ≤ Canc.anchored (fun t => g t - Canc.Band.arc a b m τ t) x ^ 2) ∧
+          η / 2 * L₂ ≤ ∫ (x : ℝ), Canc.anchored (fun t => g t - Canc.Band.arc a b m τ t) x ^ 2 ∂Gram.μ
+Canc.fixed_interior {m τ δ : ℝ} (_hd : 0 ≤ δ) (ht : τ < 1) (hs : δ ≤ (1 - τ) ^ 3) (hz : δ ≤ (1 - τ) * (τ - m)) :
+  Canc.scaleSq m τ δ 0 = δ / (1 - τ)
+Canc.fixed_peak_scale {m δ : ℝ} (hd : 0 ≤ δ) (hz : δ ≤ 1 - m) : Canc.scaleSq m 1 δ 0 = δ
+Canc.uniform_scale {m τ δ e u : ℝ} (ht : τ ≤ 1) (hd : 0 ≤ δ) (he : 0 ≤ e) (hu : 0 < u) (hs : δ + e = u ^ 3)
+  (h1 : u ≤ 1) : Canc.scaleSq m τ δ e ≤ 4 * u ^ 2
+Canc.sup_scale {m δ e u : ℝ} (hd : 0 ≤ δ) (he : 0 ≤ e) (hu : 0 < u) (hs : δ + e = u ^ 3) (h1 : u ≤ 1)
+  (hz : u + u ^ 2 ≤ 1 - m) :
+  let scores := (fun τ => Canc.scaleSq m τ δ e) '' Set.Icc m 1;
+  u ^ 2 ≤ sSup scores ∧ sSup scores ≤ 4 * u ^ 2
+Canc.uniform_second {g h : ℝ → ℝ} {A B m τ e δ η : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ ≤ 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0))
+  (hlimit : ∀ᵐ (t : ℝ) ∂Gram.μ, |g t - h t| ≤ 1) (he : 0 ≤ e) (hv : |Canc.energy g - Canc.energy h| ≤ A * e)
+  (hd : Canc.deficit m g h ≤ δ) (hd0 : 0 ≤ δ) (hη : 0 < η) (hηm : η ≤ m) (hs : 0 < δ + e) (hs1 : δ + e ≤ 1) :
+  (∫ (x : ℝ), (Canc.changeQ g x - Canc.changeQ h x) ^ 2 ∂Gram.μ) ^ 2 ≤ 1024 * (20 * (B / A) ^ 2 / η) ^ 3 * (δ + e) ^ 2
+Canc.window_necessary {m τ δ e u c : ℝ} (ht : τ ≤ 1) (he : 0 ≤ e) (hu : 0 < u) (hc : 0 < c) (hs : δ + e = u ^ 3)
+  (htiny : 4 * u ≤ c ^ 2) (hlarge : (c * u) ^ 2 ≤ Canc.scaleSq m τ δ e) : c * u / 2 ≤ 1 - τ ∧ (1 - τ) * c ^ 2 ≤ u
+Canc.window_sufficient {m τ δ e u c : ℝ} (he : 0 ≤ e) (hu : 0 < u) (hc : 0 < c) (hs : δ + e = u ^ 3)
+  (hl : c * u ≤ 1 - τ) (hh : (1 - τ) * c ^ 2 ≤ u) (hz : (c * u) ^ 2 ≤ τ - m) : (c * u) ^ 2 ≤ Canc.scaleSq m τ δ e
+Canc.variance_window {m τ δ e u c d a b : ℝ} (ht : τ ≤ 1) (he : 0 ≤ e) (hu : 0 < u) (hc : 0 < c) (hs : δ + e = u ^ 3)
+  (htiny : 4 * u ≤ c ^ 2) (hlarge : (c * u) ^ 2 ≤ Canc.scaleSq m τ δ e) (ha : 0 ≤ a) (hb : 0 ≤ b)
+  (hlo : a * (1 - τ) ^ 2 ≤ d) (hhi : d ≤ b * (1 - τ) ^ 2) : a * (c * u / 2) ^ 2 ≤ d ∧ d * c ^ 4 ≤ b * u ^ 2
+Canc.variance_window_converse {m τ δ e u c d a b : ℝ} (ht : τ ≤ 1) (he : 0 ≤ e) (hu : 0 < u) (hc : 0 < c)
+  (hs : δ + e = u ^ 3) (hz : (c * u) ^ 2 ≤ τ - m) (ha : 0 < a) (hb : 0 < b) (hlo : a * (1 - τ) ^ 2 ≤ d)
+  (hhi : d ≤ b * (1 - τ) ^ 2) (hl : b * (c * u) ^ 2 ≤ d) (hh : d * c ^ 4 ≤ a * u ^ 2) :
+  (c * u) ^ 2 ≤ Canc.scaleSq m τ δ e
+Canc.lower_alternative {η m τ δ e : ℝ} (hη : 0 < η) (hη' : η ≤ 1) (hm : m ≤ 1 - η) (ht : τ ≤ 1) (hd : 0 ≤ δ)
+  (hd' : δ ≤ η / 2) (he : 0 ≤ e) :
+  let q := 1 - τ;
+  let K := η / 4 * Canc.scaleSq m τ δ e;
+  K ≤ min δ (τ - m) ∨
+    η / 2 ≤ q ∧ K ≤ e ∨ 0 < q ∧ q < η / 2 ∧ δ < q ^ 2 ∧ (K ≤ min (q ^ 2) (δ / q) ∨ K ≤ min (q ^ 2) (e / q))
+Canc.Window.moments {S : Set (ℝ → ℝ)} {ρ T : ℝ} (hw : Canc.Window S ρ T) (hr : 0 ≤ ρ) (hT : 0 ≤ T) :
+  ∃ f ∈ S,
+    MeasureTheory.Integrable f Gram.μ ∧
+      ρ ^ 2 * T ≤ (∫ (t : ℝ), |f t| ∂Gram.μ) ^ 2 ∧
+        ρ * T / 16 ≤ ∫ (x : ℝ), |Canc.changeQ f x| ∂Gram.μ ∧
+          ρ ^ 4 * T ^ 3 / 4096 ≤ (∫ (x : ℝ), Canc.changeQ f x ^ 2 ∂Gram.μ) ^ 2
+Canc.Window.all_orders {S : Set (ℝ → ℝ)} {ρ T : ℝ} (hw : Canc.Window S ρ T) (hρ : 0 ≤ ρ) :
+  ∃ f ∈ S,
+    MeasureTheory.Integrable f Gram.μ ∧
+      Canc.OrdersLower (Canc.changeQ f) ρ (√T / 4) ∧
+        ∃ u v, 0 ≤ u ∧ v ≤ 1 ∧ √T / 4 ≤ v - u ∧ ∀ x ∈ Set.Ioc u v, ρ * (√T / 4) ≤ |Canc.changeQ f x|
+Canc.block_lower_uniform {η r : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 2) (hr : 0 < r) :
+  ∃ C,
+    0 < C ∧
+      ∀ {m τ δ e ρ A B : ℝ} {T : (ℝ → ℝ) → ℝ → ℝ},
+        0 < ρ →
+          ρ ≤ 1 →
+            0 < A →
+              0 < B →
+                r * B ≤ A →
+                  η ≤ m →
+                    m ≤ 1 - η →
+                      m ≤ τ →
+                        τ ≤ 1 →
+                          0 ≤ δ →
+                            δ ≤ η ^ 2 / 4 →
+                              0 ≤ e →
+                                e ≤ η ^ 2 / 4 →
+                                  Canc.BlockModel m τ ρ A B T →
+                                    Canc.Window (Canc.BlockSet m τ ρ A δ e T) ρ (C * Canc.scaleSq m τ δ e)
+Canc.joint_orders {g h : ℝ → ℝ} {A B m τ e δ η : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ ≤ 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0))
+  (hlimit : ∀ᵐ (t : ℝ) ∂Gram.μ, |g t - h t| ≤ 1) (he : 0 ≤ e) (hv : |Canc.energy g - Canc.energy h| ≤ A * e)
+  (hd : Canc.deficit m g h ≤ δ) (hd0 : 0 ≤ δ) (hη : 0 < η) (hηm : η ≤ m) (hm1 : m ≤ 1) :
+  let C := 20 * (B / A) ^ 2 / η;
+  let L₂ := Canc.scaleSq m τ δ e;
+  Canc.OrdersUpper (fun x => Canc.changeQ g x - Canc.changeQ h x) (C + 4 * √C) √L₂
+Canc.ceiling_orders {g h : ℝ → ℝ} {A B m τ δ η : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hA : 0 < A) (hab : A ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 2 * A ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ ≤ 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0))
+  (hlimit : ∀ᵐ (t : ℝ) ∂Gram.μ, |g t - h t| ≤ 1) (hceil : τ < 1 → Canc.energy g ≤ Canc.energy h)
+  (hd : Canc.deficit m g h ≤ δ) (hd0 : 0 ≤ δ) (hdm : δ ≤ 1 - m) (hη : 0 < η) (hηm : η ≤ m) :
+  let C := 20 * (B / A) ^ 2 / η * (1 + B / A);
+  let L₂ := Canc.scaleSq m τ δ 0;
+  Canc.OrdersUpper (fun x => Canc.changeQ g x - Canc.changeQ h x) (C + 4 * √C) √L₂
+Canc.tail_left {S : ℝ → ℝ} {β τ t : ℝ} (hS : MeasureTheory.Integrable S Gram.μ) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 0 ≤ S s)
+  (hτ : τ ∈ Set.Ico 0 1) (ht : t ∈ Set.Ico 0 1) (htτ : t ≤ τ) (hfloor : β * (1 - τ) ^ 2 ≤ Canc.tailMass S τ) :
+  β * (1 - τ) * (τ - t) ≤ (1 - t) * (Canc.adj S τ - Canc.adj S t)
+Canc.tail_right {S : ℝ → ℝ} {B β τ t : ℝ} (hS : MeasureTheory.Integrable S Gram.μ) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 0 ≤ S s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, S s ≤ 2 * B) (hβ : 0 < β) (hβB : β ≤ B / 2) (hτ : τ ∈ Set.Ico 0 1) (ht : t ∈ Set.Ico 0 1)
+  (hτt : τ ≤ t) (hfloor : β * (1 - τ) ^ 2 ≤ Canc.tailMass S τ) : β ^ 2 / (8 * B) * (t - τ) ≤ Canc.adj S t - Canc.adj S τ
+Canc.tail_weighted_error {S f : ℝ → ℝ} {A B β m τ e δ : ℝ} (hf : MeasureTheory.Integrable f Gram.μ)
+  (hS : MeasureTheory.Integrable S Gram.μ) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 0 ≤ S s) (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, S s ≤ 2 * B)
+  (hβ : 0 < β) (hβB : β ≤ B / 2) (hA : 0 < A) (ha : A ≤ β ^ 2 / (8 * B)) (hmom : A ≤ Canc.kernelMoment S)
+  (hfloor : β * (1 - τ) ^ 2 ≤ Canc.tailMass S τ) (hm : 0 < m) (hmτ : m ≤ τ) (hτ : τ < 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ f t) ∧ (m ≤ t → t ≤ τ → f t ≤ 0)) (he : 0 ≤ e)
+  (hv : |∫ (t : ℝ), Canc.pot S t * f t ∂Gram.μ| ≤ A * e) (hd : -∫ (t : ℝ), Canc.gapWeight m t * f t ∂Gram.μ ≤ δ) :
+  A / B * (1 - τ) / 2 * Canc.error τ f ≤ δ + e / m
+Canc.moment_cancellation {S f : ℝ → ℝ} {A B τ e : ℝ} (hf : MeasureTheory.Integrable f Gram.μ)
+  (hS : MeasureTheory.Integrable S Gram.μ) (hA : 0 < A) (hB : 0 ≤ B) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 0 ≤ S s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, S s ≤ 2 * B) (hmom : A ≤ Canc.kernelMoment S) (ht : τ ∈ Set.Icc 0 1)
+  (hv : |∫ (t : ℝ), Canc.pot S t * f t ∂Gram.μ| ≤ A * e) :
+  ∫ (x : ℝ), |Canc.changeQ f x| ∂Gram.μ ≤ (2 + 2 * B / A) * Canc.error τ f + 2 * e
+Canc.tail_switch_bound {A B β m τ : ℝ} {g h : ℝ → ℝ} {e δ : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 0 ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hβ : 0 < β) (hβB : β ≤ B / 2) (hA : 0 < A) (ha : A ≤ β ^ 2 / (8 * B))
+  (hmom : A ≤ Canc.kernelMoment fun s => g s + h s) (hfloor : β * (1 - τ) ^ 2 ≤ Canc.tailMass (fun s => g s + h s) τ)
+  (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ < 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0)) (he : 0 ≤ e)
+  (hv : |Canc.energy g - Canc.energy h| ≤ A * e) (hd : Canc.deficit m g h ≤ δ) :
+  let E₀ := (δ + e / m) / (A / B * (1 - τ) / 2);
+  (Canc.error τ fun t => g t - h t) ≤ E₀ ∧
+    ∫ (x : ℝ), |Canc.changeQ g x - Canc.changeQ h x| ∂Gram.μ ≤ (2 + 2 * B / A) * E₀ + 2 * e
+Canc.tail_joint_rates {g h : ℝ → ℝ} {A B β m τ e δ η : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (lo : ∀ᵐ (s : ℝ) ∂Gram.μ, 0 ≤ g s + h s)
+  (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hβ : 0 < β) (hβB : β ≤ B / 2) (hA : 0 < A) (ha : A ≤ β ^ 2 / (8 * B))
+  (hmom : A ≤ Canc.kernelMoment fun s => g s + h s) (hfloor : β * (1 - τ) ^ 2 ≤ Canc.tailMass (fun s => g s + h s) τ)
+  (hm : 0 < m) (hmτ : m ≤ τ) (ht : τ ≤ 1)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0))
+  (hlimit : ∀ᵐ (t : ℝ) ∂Gram.μ, |g t - h t| ≤ 1) (he : 0 ≤ e) (hv : |Canc.energy g - Canc.energy h| ≤ A * e)
+  (hd : Canc.deficit m g h ≤ δ) (hd0 : 0 ≤ δ) (hη : 0 < η) (hηm : η ≤ m) :
+  let C := 20 * (B / A) ^ 2 / η;
+  let L₂ := Canc.scaleSq m τ δ e;
+  (∫ (t : ℝ), |g t - h t| ∂Gram.μ) ^ 2 ≤ 16 * C * L₂ ∧
+    ∫ (x : ℝ), |Canc.changeQ g x - Canc.changeQ h x| ∂Gram.μ ≤ C * L₂ ∧
+      (∫ (x : ℝ), (Canc.changeQ g x - Canc.changeQ h x) ^ 2 ∂Gram.μ) ^ 2 ≤ 16 * C ^ 3 * L₂ ^ 3
+Canc.effective_moment {G : ℝ → ℝ} {τ η m h₀ β : ℝ} (hG : MeasureTheory.Integrable G Gram.μ)
+  (hn : ∀ᵐ (s : ℝ) ∂Gram.μ, 0 ≤ G s) (hη : 0 < η) (hηm : η ≤ m) (hm1 : m ≤ 1 - η) (hmτ : m ≤ τ) (hh : 0 < h₀)
+  (hb : 0 < β) (shape : (∀ᵐ (s : ℝ) ∂Gram.μ, m < s → s < τ → h₀ ≤ G s) ∨ ∀ᵐ (s : ℝ) ∂Gram.μ, s < m → h₀ ≤ G s)
+  (hfloor : β * (1 - τ) ^ 2 ≤ Canc.tailMass G τ) (B : ℝ) : Canc.effectiveFloor η h₀ β B ≤ Canc.kernelMoment G
+Canc.upper_tail_floor {G : ℝ → ℝ} {τ h₀ : ℝ} (hG : MeasureTheory.Integrable G Gram.μ) (ht : τ ∈ Set.Icc 0 1)
+  (hbound : ∀ᵐ (s : ℝ) ∂Gram.μ, τ < s → h₀ ≤ G s) : h₀ / 2 * (1 - τ) ^ 2 ≤ Canc.tailMass G τ
+Canc.effective_rates {G : ℝ → ℝ} {τ η m h₀ β B : ℝ} {g h : ℝ → ℝ} {e δ : ℝ} (hG : MeasureTheory.Integrable G Gram.μ)
+  (hn : ∀ᵐ (s : ℝ) ∂Gram.μ, 0 ≤ G s) (hg : MeasureTheory.Integrable g Gram.μ) (hh : MeasureTheory.Integrable h Gram.μ)
+  (href : ∀ᵐ (s : ℝ) ∂Gram.μ, G s ≤ g s + h s) (hi : ∀ᵐ (s : ℝ) ∂Gram.μ, g s + h s ≤ 2 * B) (hη : 0 < η) (hηm : η ≤ m)
+  (hm1 : m ≤ 1 - η) (hmτ : m ≤ τ) (ht : τ ≤ 1) (hmin : 0 < h₀) (hβ : 0 < β) (hβB : β ≤ B / 2)
+  (shape : (∀ᵐ (s : ℝ) ∂Gram.μ, m < s → s < τ → h₀ ≤ G s) ∨ ∀ᵐ (s : ℝ) ∂Gram.μ, s < m → h₀ ≤ G s)
+  (hfloor : β * (1 - τ) ^ 2 ≤ Canc.tailMass G τ)
+  (hsign : ∀ᵐ (t : ℝ) ∂Gram.μ, (t < m ∨ τ < t → 0 ≤ g t - h t) ∧ (m ≤ t → t ≤ τ → g t - h t ≤ 0))
+  (hlimit : ∀ᵐ (t : ℝ) ∂Gram.μ, |g t - h t| ≤ 1) (he : 0 ≤ e)
+  (hv : |Canc.energy g - Canc.energy h| ≤ Canc.effectiveFloor η h₀ β B * e) (hd : Canc.deficit m g h ≤ δ)
+  (hd0 : 0 ≤ δ) :
+  let C := 20 * (B / Canc.effectiveFloor η h₀ β B) ^ 2 / η;
+  let L₂ := Canc.scaleSq m τ δ e;
+  (∫ (t : ℝ), |g t - h t| ∂Gram.μ) ^ 2 ≤ 16 * C * L₂ ∧
+    ∫ (x : ℝ), |Canc.changeQ g x - Canc.changeQ h x| ∂Gram.μ ≤ C * L₂ ∧
+      (∫ (x : ℝ), (Canc.changeQ g x - Canc.changeQ h x) ^ 2 ∂Gram.μ) ^ 2 ≤ 16 * C ^ 3 * L₂ ^ 3
+RankOT.dual_ranks {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hh : MeasureTheory.Integrable h Gram.μ)
+  (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hp' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) :
+  ∃ F G,
+    ContinuousOn F (Set.Icc 0 1) ∧
+      ContinuousOn G (Set.Icc 0 1) ∧
+        (∀ u ∈ Set.Icc 0 1, ∀ v ∈ Set.Icc 0 1, Canc.changeQ g u * Canc.changeQ h v ≤ F u + G v) ∧
+          ∀ u ∈ Set.Icc 0 1, Canc.changeQ g u * Canc.changeQ h u = F u + G u
+RankOT.minimum_cost {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hh : MeasureTheory.Integrable h Gram.μ)
+  (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hp' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) :
+  IsLeast (RankOT.costs (RankOT.law g) (RankOT.law h)) (∫ (t : ℝ), (Canc.changeQ g t - Canc.changeQ h t) ^ 2 ∂Gram.μ)
+RankOT.law_probability {g : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) :
+  MeasureTheory.IsProbabilityMeasure (RankOT.law g)
+RankOT.law_centered {g : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) :
+  ∫ (x : ℝ), x ∂RankOT.law g = 0
+RankOT.law_second {g : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) :
+  ∫ (x : ℝ), x ^ 2 ∂RankOT.law g = Canc.energy g
+RankOT.transport_identity {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hp' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) :
+  RankOT.W2sq (RankOT.law g) (RankOT.law h) = ∫ (t : ℝ), (Canc.changeQ g t - Canc.changeQ h t) ^ 2 ∂Gram.μ
+RankOT.fourth_identity {g h a b : ℝ → ℝ} {A B : ℝ} (H : Canc.Band.Bounds a b A B) (hg : Canc.Band.Fits a b g)
+  (hh : Canc.Band.Fits a b h) : RankOT.W2sq (RankOT.law g) (RankOT.law h) ^ 2 = Canc.Band.fourth g h
+RankOT.quantile_map {Q : ℝ → ℝ} {m : ℝ} (hq : Monotone Q) (hc : ContinuousOn Q (Set.Icc 0 1)) (hm : 0 < m)
+  (hm1 : m ≤ 1) : RankOT.quantile (MeasureTheory.Measure.map Q Gram.μ) m = Q m
+RankOT.gap_identity {m : ℝ} {a b g : ℝ → ℝ} {A B : ℝ} (H : Canc.Band.Bounds a b A B) (hg : Canc.Band.Fits a b g)
+  (hm : 0 < m) (hm1 : m ≤ 1) : RankOT.gap (RankOT.law g) m = Canc.Band.score m g
+RankOT.best_iff {m : ℝ} {a b h : ℝ → ℝ} {A B v : ℝ} (H : Canc.Band.Bounds a b A B) (hm : 0 < m) (hm1 : m < 1)
+  (hh : Canc.Band.Fits a b h) : RankOT.maximizer a b m v (RankOT.law h) ↔ Canc.Band.BestAt a b m v h
+RankOT.unique_law {m : ℝ} {a b : ℝ → ℝ} {A B v : ℝ} (H : Canc.Band.Bounds a b A B) (hm : 0 < m) (hm1 : m < 1)
+  (hl : Canc.energy a ≤ v) (hu : v ≤ Canc.energy b) : ∃! P, RankOT.maximizer a b m v P
+RankOT.trials_eq {m : ℝ} {a b : ℝ → ℝ} {A B v δ e : ℝ} (H : Canc.Band.Bounds a b A B) (hm : 0 < m) (hm1 : m < 1) :
+  RankOT.lawTrials a b m v A δ e = Canc.Band.trials a b m v A δ e
+RankOT.all_trials_eq {m : ℝ} {a b : ℝ → ℝ} {A B δ e : ℝ} (H : Canc.Band.Bounds a b A B) (hm : 0 < m) (hm1 : m < 1) :
+  RankOT.allLawTrials a b m A δ e = Canc.Band.allTrials a b m A δ e
+RankOT.uniform_law {η R : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 2) (hR : 0 < R) :
+  ∃ c,
+    0 < c ∧
+      ∀ {a b : ℝ → ℝ} {m ρ A B δ e u : ℝ},
+        Canc.Band.Bounds a b A B →
+          R * B ≤ A →
+            0 < ρ →
+              ρ ≤ 1 →
+                (∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) →
+                  η ≤ m →
+                    m ≤ 1 - η →
+                      0 ≤ δ →
+                        δ ≤ η ^ 2 / 4 →
+                          0 ≤ e →
+                            e ≤ η ^ 2 / 4 →
+                              0 < u →
+                                δ + e = u ^ 3 →
+                                  u + u ^ 2 ≤ 1 - m →
+                                    ρ ^ 4 * c ^ 3 / 4096 * (δ + e) ^ 2 ≤ sSup (RankOT.allLawTrials a b m A δ e) ∧
+                                      sSup (RankOT.allLawTrials a b m A δ e) ≤
+                                        1024 * (20 * (B / A) ^ 2 / η) ^ 3 * (δ + e) ^ 2
+RankOT.sharp_law {η R : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 2) (hR : 0 < R) :
+  ∃ c,
+    0 < c ∧
+      ∀ {a b : ℝ → ℝ} {m v ρ A B : ℝ},
+        Canc.Band.Bounds a b A B →
+          R * B ≤ A →
+            0 < ρ →
+              ρ ≤ 1 →
+                (∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) →
+                  η ≤ m →
+                    m ≤ 1 - η →
+                      Canc.energy a ≤ v →
+                        v ≤ Canc.energy b →
+                          ∃ r τ h,
+                            Canc.Band.OnArc a b m r τ h ∧
+                              RankOT.maximizer a b m v (RankOT.law h) ∧
+                                ∀ {δ e : ℝ},
+                                  0 ≤ δ →
+                                    δ ≤ η ^ 2 / 4 →
+                                      0 ≤ e →
+                                        e ≤ η ^ 2 / 4 →
+                                          let S := sSup (RankOT.lawTrials a b m v A δ e);
+                                          let D := |v - Canc.energy (Canc.Band.arc a b m 1)|;
+                                          ρ ^ 4 * (c * Canc.scaleSq r τ δ e) ^ 3 / 4096 ≤ S ∧
+                                            S ≤ 16 * (20 * (B / A) ^ 2 / η) ^ 3 * Canc.scaleSq r τ δ e ^ 3 ∧
+                                              ∀ (u d : ℝ),
+                                                0 < u →
+                                                  0 < d →
+                                                    δ + e = u ^ 3 →
+                                                      (4 * u ≤ d ^ 2 →
+                                                          16 * (20 * (B / A) ^ 2 / η) ^ 3 * ((d * u) ^ 2) ^ 3 ≤ S →
+                                                            A * ρ / 6 * (d * u / 2) ^ 2 ≤ D ∧
+                                                              D * d ^ 4 ≤ B / 2 * u ^ 2) ∧
+                                                        (u / d ^ 2 + (d * u) ^ 2 ≤ η →
+                                                          B / 2 * (d * u) ^ 2 ≤ D →
+                                                            D * d ^ 4 ≤ A * ρ / 6 * u ^ 2 →
+                                                              ρ ^ 4 * (c * (d * u) ^ 2) ^ 3 / 4096 ≤ S)
+RankOT.monge_rank {Q R : ℝ → ℝ} {c : ℝ → ℝ → ℝ} (hq : Monotone Q) (hr : Monotone R) (hc : RankOT.Monge c) :
+  ∃ F G,
+    (∀ u ∈ RankOT.unit, ∀ v ∈ RankOT.unit, F u + G v ≤ c (Q u) (R v)) ∧ ∀ t ∈ RankOT.unit, F t + G t = c (Q t) (R t)
+RankOT.power_monge {p : ℝ} (hp : 1 ≤ p) (x x' y y' : ℝ) :
+  x ≤ x' → y ≤ y' → |x' - y'| ^ p - |x - y'| ^ p ≤ |x' - y| ^ p - |x - y| ^ p
+RankOT.minimum_monge {Q R : ℝ → ℝ} {c : ℝ → ℝ → ℝ} (hm : RankOT.Monge c) (hc : Continuous fun z => c z.1 z.2)
+  (hn : ∀ (x y : ℝ), 0 ≤ c x y) (hq : Monotone Q) (hr : Monotone R) (hQ : ContinuousOn Q RankOT.unit)
+  (hR : ContinuousOn R RankOT.unit) :
+  IsLeast (RankOT.generalCosts c (MeasureTheory.Measure.map Q Gram.μ) (MeasureTheory.Measure.map R Gram.μ))
+    (∫ (t : ℝ), c (Q t) (R t) ∂Gram.μ)
+RankOT.minimum_power {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hh : MeasureTheory.Integrable h Gram.μ)
+  (hg' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hh' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) (p : ℝ) (hp : 1 ≤ p) :
+  IsLeast (RankOT.generalCosts (fun x y => |x - y| ^ p) (RankOT.law g) (RankOT.law h))
+    (∫ (t : ℝ), |Canc.changeQ g t - Canc.changeQ h t| ^ p ∂Gram.μ)
+RankOT.max_displacement {g h : ℝ → ℝ} {D : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hp' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t)
+  {π : MeasureTheory.Measure (ℝ × ℝ)} (hf : π.fst = RankOT.law g) (hs : π.snd = RankOT.law h)
+  (hb : ∀ᵐ (z : ℝ × ℝ) ∂π, |z.1 - z.2| ≤ D) {u : ℝ} (hu : u ∈ Set.Ioc 0 1) : |Canc.changeQ g u - Canc.changeQ h u| ≤ D
+RankOT.max_coupling_iff {g h : ℝ → ℝ} {D : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hp' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) :
+  (∃ π, π.fst = RankOT.law g ∧ π.snd = RankOT.law h ∧ ∀ᵐ (z : ℝ × ℝ) ∂π, |z.1 - z.2| ≤ D) ↔
+    ∀ᵐ (u : ℝ) ∂Gram.μ, |Canc.changeQ g u - Canc.changeQ h u| ≤ D
+RankOT.max_transport_identity {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hp' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) :
+  RankOT.Winfty (RankOT.law g) (RankOT.law h) = sInf (RankOT.rankBudgets (Canc.changeQ g) (Canc.changeQ h))
+RankOT.max_attainment {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hh : MeasureTheory.Integrable h Gram.μ)
+  (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hp' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) :
+  IsLeast (RankOT.maxBudgets (RankOT.law g) (RankOT.law h))
+    (sSup ((fun x => |Canc.changeQ g x - Canc.changeQ h x|) '' Set.Ioc 0 1))
+RankOT.max_lower {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hh : MeasureTheory.Integrable h Gram.μ)
+  (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hp' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) {ρ L : ℝ}
+  (hl : Canc.OrdersLower (fun x => Canc.changeQ g x - Canc.changeQ h x) ρ L) :
+  ρ * L ≤ RankOT.Winfty (RankOT.law g) (RankOT.law h)
+RankOT.max_upper {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hh : MeasureTheory.Integrable h Gram.μ)
+  (hp : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ g t) (hp' : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) {K L : ℝ}
+  (hu : Canc.OrdersUpper (fun x => Canc.changeQ g x - Canc.changeQ h x) K L) :
+  RankOT.Winfty (RankOT.law g) (RankOT.law h) ≤ K * L
+RankOT.power_identity {a b g h : ℝ → ℝ} {A B : ℝ} (H : Canc.Band.Bounds a b A B) (hg : Canc.Band.Fits a b g)
+  (hh : Canc.Band.Fits a b h) (p : ℝ) (hp : 1 ≤ p) :
+  RankOT.Wp (RankOT.law g) (RankOT.law h) p = (∫ (t : ℝ), |Canc.changeQ g t - Canc.changeQ h t| ^ p ∂Gram.μ) ^ p⁻¹
+RankOT.upper_law {a b g h : ℝ → ℝ} {A B K L : ℝ} (H : Canc.Band.Bounds a b A B) (hg : Canc.Band.Fits a b g)
+  (hh : Canc.Band.Fits a b h) (hu : Canc.OrdersUpper (fun t => Canc.changeQ g t - Canc.changeQ h t) K L) :
+  RankOT.upperLaw (RankOT.law g) (RankOT.law h) K L
+RankOT.lower_law {a b g h : ℝ → ℝ} {A B ρ D : ℝ} (H : Canc.Band.Bounds a b A B) (hg : Canc.Band.Fits a b g)
+  (hh : Canc.Band.Fits a b h) (hl : Canc.OrdersLower (fun t => Canc.changeQ g t - Canc.changeQ h t) ρ D) :
+  RankOT.lowerLaw (RankOT.law g) (RankOT.law h) ρ D
+RankOT.sharp_all_laws {η R : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 2) (hR : 0 < R) :
+  ∃ c,
+    0 < c ∧
+      ∀ {a b : ℝ → ℝ} {m v ρ A B : ℝ},
+        Canc.Band.Bounds a b A B →
+          R * B ≤ A →
+            0 < ρ →
+              ρ ≤ 1 →
+                (∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) →
+                  η ≤ m →
+                    m ≤ 1 - η →
+                      Canc.energy a ≤ v →
+                        v ≤ Canc.energy b →
+                          ∃ r τ h,
+                            Canc.Band.OnArc a b m r τ h ∧
+                              RankOT.maximizer a b m v (RankOT.law h) ∧
+                                ∀ {δ e : ℝ},
+                                  0 ≤ δ →
+                                    δ ≤ η ^ 2 / 4 →
+                                      0 ≤ e →
+                                        e ≤ η ^ 2 / 4 →
+                                          let C := 20 * (B / A) ^ 2 / η;
+                                          let L₂ := Canc.scaleSq r τ δ e;
+                                          (∀ P ∈ RankOT.family a b,
+                                              RankOT.gap (RankOT.law h) m - RankOT.gap P m ≤ δ →
+                                                |RankOT.second P - v| ≤ A * e →
+                                                  RankOT.upperLaw P (RankOT.law h) (C + 4 * √C) √L₂) ∧
+                                            ∃ P ∈ RankOT.family a b,
+                                              RankOT.gap (RankOT.law h) m - RankOT.gap P m ∈ Set.Icc 0 δ ∧
+                                                |RankOT.second P - v| ≤ A * e ∧
+                                                  RankOT.lowerLaw P (RankOT.law h) ρ (√(c * L₂) / 4)
+RankOT.sharp_ceiling_laws {η R : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 2) (hR : 0 < R) :
+  ∃ c,
+    0 < c ∧
+      ∀ {a b : ℝ → ℝ} {m V ρ A B : ℝ},
+        Canc.Band.Bounds a b A B →
+          R * B ≤ A →
+            0 < ρ →
+              ρ ≤ 1 →
+                (∀ᵐ (t : ℝ) ∂Gram.μ, ρ ≤ b t - a t) →
+                  η ≤ m →
+                    m ≤ 1 - η →
+                      Canc.energy a ≤ V →
+                        ∃ τ ∈ Set.Icc m 1,
+                          ∃ Q,
+                            Q = RankOT.law (Canc.Band.arc a b m τ) ∧
+                              RankOT.belowMax a b m V Q ∧
+                                RankOT.second Q = min V (Canc.energy (Canc.Band.arc a b m 1)) ∧
+                                  ∀ {δ : ℝ},
+                                    0 ≤ δ →
+                                      δ ≤ η ^ 2 / 4 →
+                                        let C := 20 * (B / A) ^ 2 / η * (1 + B / A);
+                                        let L₂ := Canc.scaleSq m τ δ 0;
+                                        (∀ P ∈ RankOT.family a b,
+                                            RankOT.gap Q m - RankOT.gap P m ≤ δ →
+                                              RankOT.second P ≤ V → RankOT.upperLaw P Q (C + 4 * √C) √L₂) ∧
+                                          ∃ P ∈ RankOT.family a b,
+                                            RankOT.gap Q m - RankOT.gap P m ∈ Set.Icc 0 δ ∧
+                                              RankOT.second P = RankOT.second Q ∧ RankOT.lowerLaw P Q ρ (√(c * L₂) / 4)
+Roots.endpoint_root {A B s q k l η : ℝ} (T : ℝ → ℝ → ℝ) (hA : 0 < A) (hB : 0 < B) (hs : 0 < s) (hs' : s ≤ 1 / 2)
+  (hq : 0 ≤ q) (hη : 0 < η) (hfit : η ≤ 1 - q - l) (hk : 0 < k) (hk' : k ≤ 1 / 2) (hsmall : B * k ≤ A / 16)
+  (hlen : l = k * s ^ 2 / (q + s)) (hT : ∀ x ∈ Set.Icc 0 1, Roots.Band A B (T x))
+  (hc : ContinuousOn (fun x => Roots.mass (T x) 0 (x * s) - Roots.mass (T x) (1 - q - l) (1 - q)) (Set.Icc 0 1)) :
+  ∃ x ∈ Set.Icc 0 1,
+    Roots.mass (T x) 0 (x * s) = Roots.mass (T x) (1 - q - l) (1 - q) ∧
+      k * √(A / B * η) ≤ x ∧ (x * s) ^ 2 / 2 + (q * l + l ^ 2 / 2) ≤ s ^ 2
+Roots.switch_root {A B q l N δ : ℝ} (T : ℝ → ℝ → ℝ) (hA : 0 < A) (hB : 0 < B) (hl : 0 < l) (hlq : l < q) (hN : 1 ≤ N)
+  (hNl : N * l ≤ q) (hfit : 1 / 2 ≤ 1 - q - N * l) (hmax : 2 * B ≤ A * N)
+  (hsmall : 4 * B * q * N * (1 + N) * l ^ 2 ≤ A * δ) (hT : ∀ x ∈ Set.Icc 0 N, Roots.Band A B (T x))
+  (hc :
+    ContinuousOn (fun x => Roots.mass (T x) (1 - q) (1 - q + l) - Roots.mass (T x) (1 - q - x * l) (1 - q))
+      (Set.Icc 0 N)) :
+  ∃ x ∈ Set.Icc 0 N,
+    Roots.mass (T x) (1 - q) (1 - q + l) = Roots.mass (T x) (1 - q - x * l) (1 - q) ∧
+      q * (x * l) + (x * l) ^ 2 / 2 - (q * l - l ^ 2 / 2) ∈ Set.Icc 0 δ
+Roots.endpoint_continuous {A B s l q C : ℝ} (T : ℝ → ℝ → ℝ) (hA : 0 < A) (hB : 0 < B) (hs : 0 < s) (hs' : s ≤ 1)
+  (hq : 0 ≤ q) (hl : 0 ≤ l) (hfit : 0 ≤ 1 - q - l) (hT : ∀ x ∈ Set.Icc 0 1, Roots.Band A B (T x)) (hC : 0 ≤ C)
+  (hlip : ∀ x ∈ Set.Icc 0 1, ∀ y ∈ Set.Icc 0 1, ∫ (t : ℝ), |T x t - T y t| ∂Gram.μ ≤ C * |x - y|) :
+  ContinuousOn (fun x => Roots.mass (T x) 0 (x * s) - Roots.mass (T x) (1 - q - l) (1 - q)) (Set.Icc 0 1)
+Roots.switch_continuous {A B q l N C : ℝ} (T : ℝ → ℝ → ℝ) (hA : 0 < A) (hB : 0 < B) (hl : 0 < l) (hlq : l ≤ q)
+  (hN : 1 ≤ N) (hfit : 0 ≤ 1 - q - N * l) (hT : ∀ x ∈ Set.Icc 0 N, Roots.Band A B (T x)) (hC : 0 ≤ C)
+  (hlip : ∀ x ∈ Set.Icc 0 N, ∀ y ∈ Set.Icc 0 N, ∫ (t : ℝ), |T x t - T y t| ∂Gram.μ ≤ C * |x - y|) :
+  ContinuousOn (fun x => Roots.mass (T x) (1 - q) (1 - q + l) - Roots.mass (T x) (1 - q - x * l) (1 - q)) (Set.Icc 0 N)
+Roots.far_budget {A B : ℝ} {S : ℝ → ℝ} {q l : ℝ} (hA : 0 < A) (hB : 0 ≤ B) (hS : Roots.Band A B S) (hl : 0 ≤ l)
+  (hle : l ≤ 1 / 2) (hlq : l ≤ q) (hq : q ≤ 1) :
+  let d := q - √(q ^ 2 - l ^ 2);
+  0 ≤ d ∧
+    d ≤ q ∧
+      q * d - d ^ 2 / 2 = l ^ 2 / 2 ∧
+        0 ≤ Roots.mass S 0 l + Roots.mass S (1 - q) (1 - q + d) ∧
+          Roots.mass S 0 l + Roots.mass S (1 - q) (1 - q + d) ≤ B * l ^ 2
+Roots.near_budget {A B : ℝ} {S : ℝ → ℝ} {q l : ℝ} (hA : 0 < A) (hB : 0 ≤ B) (hS : Roots.Band A B S) (hl : 0 ≤ l)
+  (hlq : l ≤ q) (hq : 0 < q) (hfit : l ≤ 1 - q) :
+  let d := √(q ^ 2 + 2 * q * l - l ^ 2) - q;
+  0 ≤ d ∧
+    d ≤ l ∧
+      q * d + d ^ 2 / 2 = q * l - l ^ 2 / 2 ∧
+        0 ≤ Roots.mass S (1 - q) (1 - q + l) - Roots.mass S (1 - q - d) (1 - q) ∧
+          Roots.mass S (1 - q) (1 - q + l) - Roots.mass S (1 - q - d) (1 - q) ≤ 2 * B * q * l ^ 2
+Insurance.charged {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ) (hh : MeasureTheory.Integrable h Gram.μ)
+  (m ℓ γ : ℝ) :
+  Insurance.excess m ℓ g h = Insurance.first m ℓ g h + ℓ * Insurance.distSq g h ∧
+    Insurance.excess m ℓ g h =
+      (1 - 2 * ℓ * γ) * Canc.deficit m g h + ℓ * (Insurance.distSq g h + 2 * Insurance.residual m γ g h)
+Insurance.gamma_mono {h : ℝ → ℝ} (hh : MeasureTheory.Integrable h Gram.μ) (hn : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) {x y : ℝ}
+  (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) : Insurance.gamma h x ≤ Insurance.gamma h y
+Insurance.residual_nonneg {g h : ℝ → ℝ} {m τ : ℝ} (hh : MeasureTheory.Integrable h Gram.μ)
+  (hn : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) (hm : 0 ≤ m) (hmτ : m ≤ τ) (hτ : τ ≤ 1) (hs : Insurance.Signs m τ g h) :
+  0 ≤ Insurance.residual m (Insurance.gamma h τ) g h
+Insurance.certificate {g h : ℝ → ℝ} {m τ ℓ β : ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hn : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) (hm : 0 ≤ m) (hmτ : m ≤ τ) (hτ : τ ≤ 1)
+  (hs : Insurance.Signs m τ g h) (hl : 0 ≤ ℓ) (hb : ℓ ≤ β) (hc : Insurance.Supports m τ β h)
+  (hv : ℓ < β → Canc.energy g ≤ Canc.energy h) :
+  β * Insurance.distSq g h ≤ Insurance.excess m ℓ g h ∧ (Insurance.excess m ℓ g h ≤ 0 → g =ᵐ[Gram.μ] h)
+Insurance.minimum_ceiling {g h : ℝ → ℝ} (hg : MeasureTheory.Integrable g Gram.μ)
+  (hh : MeasureTheory.Integrable h Gram.μ) (hn : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ h t) (hge : ∀ᵐ (t : ℝ) ∂Gram.μ, h t ≤ g t)
+  (hv : Canc.energy g ≤ Canc.energy h) : g =ᵐ[Gram.μ] h
+Insurance.arc_certificate {g : ℝ → ℝ} {m τ ℓ β : ℝ} {a b : ℝ → ℝ} (ha : MeasureTheory.Integrable a Gram.μ)
+  (hb : MeasureTheory.Integrable b Gram.μ) (hn : ∀ᵐ (t : ℝ) ∂Gram.μ, 0 ≤ a t) (hg : MeasureTheory.Integrable g Gram.μ)
+  (band : ∀ᵐ (t : ℝ) ∂Gram.μ, a t ≤ g t ∧ g t ≤ b t) (hm : 0 ≤ m) (hmτ : m ≤ τ) (hτ : τ ≤ 1) (hl : 0 ≤ ℓ) (hlb : ℓ ≤ β)
+  (hc : Insurance.Supports m τ β (Insurance.arc a b m τ))
+  (hv : ℓ < β → Canc.energy g ≤ Canc.energy (Insurance.arc a b m τ)) :
+  β * Insurance.distSq g (Insurance.arc a b m τ) ≤ Insurance.excess m ℓ g (Insurance.arc a b m τ) ∧
+    (Insurance.excess m ℓ g (Insurance.arc a b m τ) ≤ 0 → g =ᵐ[Gram.μ] Insurance.arc a b m τ)
+AtomicTail.first_cut {m t z : ℝ} {β : MeasureTheory.Measure ℝ} {f : ℝ → ℝ} (ht : t ∈ Set.Ioo 0 1) (hm : 0 < m)
+  (hz : m ≤ z) (hk : MeasureTheory.Integrable (fun s => AtomicTail.K t s * f s) (AtomicTail.ranks β))
+  (hg : MeasureTheory.Integrable (fun s => AtomicTail.weight m s * f s) (AtomicTail.ranks β))
+  (hf : ∀ᵐ (s : ℝ) ∂AtomicTail.ranks β, AtomicTail.First m z s (f s)) :
+  0 < AtomicTail.rightTest t z ∧
+    AtomicTail.rightTest t z ≤ t ∧ AtomicTail.tailDiff β f t ≤ AtomicTail.rightTest t z * AtomicTail.gapDiff β f m
+AtomicTail.third_cut {m t z : ℝ} {β : MeasureTheory.Measure ℝ} {f : ℝ → ℝ} (ht : t ∈ Set.Ioo 0 1) (hm : m < 1)
+  (hz : z ≤ m) (hk : MeasureTheory.Integrable (fun s => AtomicTail.K t s * f s) (AtomicTail.ranks β))
+  (hg : MeasureTheory.Integrable (fun s => AtomicTail.weight m s * f s) (AtomicTail.ranks β))
+  (hf : ∀ᵐ (s : ℝ) ∂AtomicTail.ranks β, AtomicTail.Third m z s (f s)) :
+  0 < AtomicTail.leftTest t z ∧
+    AtomicTail.leftTest t z ≤ 1 - t ∧ -AtomicTail.tailDiff β f t ≤ AtomicTail.leftTest t z * AtomicTail.gapDiff β f m
+AtomicTail.median_atom_ae {m t : ℝ} {β : MeasureTheory.Measure ℝ} {f : ℝ → ℝ} (ht : t ∈ Set.Ioo 0 1)
+  (hm : m ∈ Set.Ioo 0 1) (hk : MeasureTheory.Integrable (fun s => AtomicTail.K t s * f s) (AtomicTail.ranks β))
+  (hg : MeasureTheory.Integrable (fun s => AtomicTail.weight m s * f s) (AtomicTail.ranks β))
+  (hf : ∀ᵐ (s : ℝ) ∂AtomicTail.ranks β, AtomicTail.Middle m s (f s)) :
+  ((∀ᵐ (s : ℝ) ∂AtomicTail.ranks β, s = m → f s ≤ 0) → AtomicTail.tailDiff β f t ≤ t * AtomicTail.gapDiff β f m) ∧
+    ((∀ᵐ (s : ℝ) ∂AtomicTail.ranks β, s = m → 0 ≤ f s) →
+      -AtomicTail.tailDiff β f t ≤ (1 - t) * AtomicTail.gapDiff β f m)
+AtomicTail.median_atom {m t : ℝ} {β : MeasureTheory.Measure ℝ} {f : ℝ → ℝ} (ht : t ∈ Set.Ioo 0 1) (hm : m ∈ Set.Ioo 0 1)
+  (hk : MeasureTheory.Integrable (fun s => AtomicTail.K t s * f s) (AtomicTail.ranks β))
+  (hg : MeasureTheory.Integrable (fun s => AtomicTail.weight m s * f s) (AtomicTail.ranks β))
+  (hf : ∀ᵐ (s : ℝ) ∂AtomicTail.ranks β, AtomicTail.Middle m s (f s)) :
+  (f m ≤ 0 → AtomicTail.tailDiff β f t ≤ t * AtomicTail.gapDiff β f m) ∧
+    (0 ≤ f m → -AtomicTail.tailDiff β f t ≤ (1 - t) * AtomicTail.gapDiff β f m)
+AtomicTail.no_atom {m t : ℝ} {β : MeasureTheory.Measure ℝ} {f : ℝ → ℝ} (ht : t ∈ Set.Ioo 0 1) (hm : m ∈ Set.Ioo 0 1)
+  (hk : MeasureTheory.Integrable (fun s => AtomicTail.K t s * f s) (AtomicTail.ranks β))
+  (hg : MeasureTheory.Integrable (fun s => AtomicTail.weight m s * f s) (AtomicTail.ranks β))
+  (hf : ∀ᵐ (s : ℝ) ∂AtomicTail.ranks β, AtomicTail.Middle m s (f s)) (hn : (AtomicTail.ranks β) {m} = 0) :
+  AtomicTail.tailDiff β f t ≤ t * AtomicTail.gapDiff β f m ∧
+    -AtomicTail.tailDiff β f t ≤ (1 - t) * AtomicTail.gapDiff β f m
+Canc.anchored_second {f : ℝ → ℝ} (hf : MeasureTheory.Integrable f Gram.μ) :
+  ∫ (x : ℝ), Canc.anchored f x ^ 2 ∂Gram.μ = Canc.energy f + Canc.changeQ f 0 ^ 2
+Canc.Band.anchor_sq_upper {m τ A B η δ : ℝ} {g a b : ℝ → ℝ} (H : Canc.Band.Bounds a b A B) (hg : Canc.Band.Fits a b g)
+  (hη : 0 < η) (hm : η ≤ m) (hmt : m ≤ τ) (ht : τ ≤ 1) (hd : 0 ≤ δ) (hdm : δ ≤ 1 - m)
+  (hceil : τ < 1 → Canc.energy g ≤ Canc.energy (Canc.Band.arc a b m τ))
+  (hgap : Canc.Band.score m (Canc.Band.arc a b m τ) - Canc.Band.score m g ≤ δ) :
+  let C := 20 * (B / A) ^ 2 / η * (1 + B / A);
+  let f := fun t => g t - Canc.Band.arc a b m τ t;
+  ∫ (x : ℝ), Canc.anchored f x ^ 2 ∂Gram.μ ≤ (32 * (1 + C) ^ 2 + 4 + 16 * C) * min δ (τ - m)

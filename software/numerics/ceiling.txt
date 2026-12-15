@@ -1,0 +1,9 @@
+Two nonconstant bands, ranks 1/4, 2/5 and 2/3, 40 bisection steps.
+Exact rational checks of the deficit, variance, slope, centered
+and anchored errors for orders 1, 2 and infinity, and rank payment.
+endpoint              162
+minimum                18
+moving switch          18
+slack above peak       18
+slack below peak       18
+Total cases 234

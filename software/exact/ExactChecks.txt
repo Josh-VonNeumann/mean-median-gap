@@ -1,0 +1,9 @@
+Section 4 passed for 40 moving and 40 fixed parameter pairs.
+Both families passed all 8 variance sign brackets apiece.
+Section 6.2 passed for 20 deletion and loading pairs, including the critical loading.
+The saving relative to no insurance at the critical loading is 5/336.
+Figure 1 variance coordinates passed at 201 rational switch distances on each branch.
+The lower-branch variance is also the one used in Figure 2.
+Section 3.3 passed for 21 paired lower and upper branch perturbations.
+Each preserves the gap. Original variance rises below the peak and falls above it.
+All computations used exact fractions. These checks apply only to the tested cases.

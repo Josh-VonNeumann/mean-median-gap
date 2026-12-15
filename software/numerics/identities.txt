@@ -1,0 +1,13 @@
+OK moving variance
+OK moving variance difference
+OK moving deficit
+OK moving squared W2
+OK peak variance
+OK peak variance difference
+OK peak deficit
+OK peak squared W2
+OK loaded extra cost
+OK loaded variance increment
+OK curvature at fixed cost
+OK largest width
+OK smallest width

@@ -1,0 +1,20 @@
+Adjacent-interval coefficient c0 = 1/32
+Independent grid with 2 orientations, 25 q, 16 delta and 6 e values
+4800 budgets passed at absolute tolerance 1e-31 using 55-digit Decimal
+Exact-variance candidates reused across e. Candidate uses by family
+adjacent 1620
+endpoint 4800
+gap-fixed far 960
+gap-fixed near 2880
+Minima of best constructed ratios W1/L^2, W2/L^(3/2), Winf/L
+1.51778122E-3 3.44748007E-3 2.75479693E-2
+Adjacent-interval coefficient c0 = 1/64
+Independent grid with 2 orientations, 25 q, 16 delta and 6 e values
+4800 budgets passed at absolute tolerance 1e-31 using 55-digit Decimal
+Exact-variance candidates reused across e. Candidate uses by family
+adjacent 1620
+endpoint 4800
+gap-fixed far 960
+gap-fixed near 2880
+Minima of best constructed ratios W1/L^2, W2/L^(3/2), Winf/L
+4.24312321E-4 1.45186607E-3 1.45657082E-2

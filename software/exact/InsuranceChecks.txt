@@ -1,0 +1,4 @@
+Multiplier inequality and equality condition passed for 14471 cases.
+5966 had positive multipliers. 2954 had zero loading and positive bound.
+Compensating deletion passed 48 exact sign brackets.
+The checks are finite and do not establish asymptotic rates.

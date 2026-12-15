@@ -1,0 +1,5 @@
+Band [0,1], split 1/2, z = 2^(-k) for k in (3, 6, 9, 12, 18, 24, 36, 48)
+Budgets z^3, z^2, z and 2^(-floor(k/2))
+32 variance brackets, 64 direct endpoint checks, 96 bisections per bracket
+All slope, gap, centered supremum and squared W2 checks passed.
+Two-term deletion check passed at eight points with budget z^2.

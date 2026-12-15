@@ -1,0 +1,13 @@
+name = "gapStability"
+version = "1.1.0"
+defaultTargets = ["Stability"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "Stability"
+roots = ["AllOrders", "Anchor", "AnchorSq", "Association", "AtomicTail", "BandModel", "BandOrders", "BlockLip", "BlockModel", "CancBranch", "CancCeiling", "CancDivide", "CancDual", "CancEndpoint", "CancFubini", "CancIntegral", "CancMass", "CancPotential", "CancProject", "CancRange", "CancRates", "CancUpper", "CancVariance", "CancWeight", "Cancellation", "Cap", "ClipReal", "Clipped", "ClippedPower", "CommonMoment", "Cutoff", "Endpoints", "EnvelopePower", "GapBudget", "Gram", "Insurance", "LawGap", "LawOrders", "Localization", "LowerScale", "MaxCost", "Mixed", "MongeRank", "MongeValues", "Monotone", "Optimal", "Optimizer", "Pair", "PairMoment", "PowerCost", "Prescribed", "RankCone", "RankDual", "Roots", "SharpBand", "Sparse", "Stability", "StrictClip", "Switch", "TailCriterion", "TailFloor", "TailRates", "Tangent", "Transport", "TwoAtom", "Variation", "Weighted", "WindowBlocks"]
+leanOptions = {warningAsError = true}

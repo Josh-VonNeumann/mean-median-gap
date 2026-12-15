@@ -1,0 +1,4 @@
+8 ceilings, 11 loadings, 246 distinct slope functions
+7920 feasible comparisons, including 1276 above peak variance
+99 deletions below, at and above the critical loading
+All rational checks passed.

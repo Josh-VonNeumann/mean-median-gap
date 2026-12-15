@@ -1,0 +1,61 @@
+Validation record for the mathematical companion, version 1.1.0
+15 December 2026
+
+Lean 4.19.0 on x86_64 Linux, commit 6caaee842e94
+Mathlib v4.19.0, commit c44e0c8ee63ca166450922a373c7409c5d26b00b
+The shipped manifest pins the Git dependency revisions. Local copies of
+these dependencies and the Mathlib binary cache supplied the build.
+The local cache fetch skipped the Git-only ProofWidgets download.
+ProofWidgets was supplied separately. No Mathlib proof was edited.
+
+All 68 project modules were built in dependency order in a fresh project
+output directory, with warnings treated as errors. The 70 Lean source
+files, including both inspection drivers, were compared byte for byte
+against the delivered files. The theorem listing and the project-wide
+audit summary agreed across two builds. The full audit also prints the
+dependencies of 126 selected declarations. The network bootstrap of
+the shipped Git manifest has not been tested from a fresh machine.
+
+Checked 972 safe declarations across 68 project modules, including generated declarations.
+Axioms used by their transitive dependencies [propext, Quot.sound, Classical.choice]
+
+See lean/AUDIT.txt and lean/THEOREMS.txt for the full results.
+
+Python 3.12.16, SymPy 1.14.0, mpmath 1.3.0
+Reference output comparison for python3 -I checks.py
+Matched identities.txt
+Matched results.txt
+Matched ceiling.txt
+Matched extensions.txt
+Matched grid.txt
+Matched budget.txt
+Matched spikes.txt
+Matched power.txt
+Matched loading.txt
+Matched window.txt
+Matched joint.txt
+Matched layers.txt
+Matched small.txt
+Matched tailcap.txt
+
+Matched exact/ExactChecks.txt
+Section 4 passed for 40 moving and 40 fixed parameter pairs.
+Both families passed all 8 variance sign brackets apiece.
+Section 6.2 passed for 20 deletion and loading pairs, including the critical loading.
+The saving relative to no insurance at the critical loading is 5/336.
+Figure 1 variance coordinates passed at 201 rational switch distances on each branch.
+The lower-branch variance is also the one used in Figure 2.
+Section 3.3 passed for 21 paired lower and upper branch perturbations.
+Each preserves the gap. Original variance rises below the peak and falls above it.
+All computations used exact fractions. These checks apply only to the tested cases.
+
+Matched exact/InsuranceChecks.txt
+Multiplier inequality and equality condition passed for 14471 cases.
+5966 had positive multipliers. 2954 had zero loading and positive bound.
+Compensating deletion passed 48 exact sign brackets.
+The checks are finite and do not establish asymptotic rates.
+
+Matched exact/TailChecks.txt
+Proposition 5.1 passed 108 variance brackets and 108 exact gap matches.
+Corollary 5.1 passed 15 variance brackets for a(t) = 1-t.
+The reduced weight held in 4 reflected examples where the full pointwise weight fails.

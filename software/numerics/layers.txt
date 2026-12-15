@@ -1,0 +1,7 @@
+Uniform [0,1], median 1/2, band [0,1], critical loading 4/3, peak 5/192
+7 loadings, 7 caps including zero, 2187 schedules
+107163 comparisons, 36092 feasible, 91854 multiplier inequalities
+38 exact equal-variance transfers, terminal and diffuse
+38 tail additions at loading 16/5, with strictly increased variance
+57 peak deletion costs at zero, half-critical and critical loading
+All rational layer checks passed.

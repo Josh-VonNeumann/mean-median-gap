@@ -1,0 +1,5 @@
+positive: 5 variance brackets, 72 rational bisections each
+terminal: 5 variance brackets, 72 rational bisections each
+diffuse: 5 variance brackets, 72 rational bisections each
+25 direct cost comparisons including critical and supercritical rates
+All rational checks passed.

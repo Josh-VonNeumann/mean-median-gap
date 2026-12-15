@@ -1,0 +1,5 @@
+Coverage example: both variance ceilings bind at 3/32 and loading 1/8.
+z = 2^(-k) for k in (10, 12, 16, 20, 24, 32, 48, 64)
+Positive lower slope before m = 1/2 or 1/3: 16 sqrt(z) and 16 cubic cases.
+Band [0,1], m = 1/3, x = z/4: 8 two-term deletion brackets of radius z^3/100.
+40 variance brackets and 80 endpoint checks passed in rational arithmetic.

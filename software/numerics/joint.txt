@@ -1,0 +1,4 @@
+370 rational budgets in the reflected band [1,2]
+Active, boundary, interior free, minimal switches: [120, 50, 100, 100]
+695 required perturbations, 2112 feasible within-budget comparisons
+Slope, anchored L1, W1, squared W2, fourth power of W4 and Winf passed.
