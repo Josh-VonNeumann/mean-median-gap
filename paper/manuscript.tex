@@ -2536,7 +2536,10 @@ the Lean project and repeated the numerical and exact-arithmetic checks. It
 worked through the written proofs of Sections~2--8, Appendices~A and~B and
 Supplements~S1--S4, and tested many of the statements on random or symbolic
 examples with separate code, kept in \texttt{independent-checks} in the repository.
-It found no error. This was a check by another
+It found no error. One test needs care. For Theorem~\ref{t:loading} the ratio of
+the error to the stated scale was still rising slowly, to $1.8$, at the smallest
+tolerance $10^{-9}$. Its increases shrink, which fits slow convergence, but the
+bound rests on the written proof alone. This was a check by another
 language model. It does not replace review by an expert.
 
 \head{What is not settled}
@@ -2547,7 +2550,8 @@ with its source.
 
 \head{Changes from version 14}
 The mathematics is unchanged. This version replaces the journal layout, states
-how the paper was made, cites \cite{DCW,Wac} and updates the entry for
+how the paper was made, writes out the assumptions in Supplement~S4.1 and
+Proposition~S4.1, cites \cite{DCW,Wac} and updates the entry for
 \cite{ML}. It leaves out the journal's statements on author contributions,
 funding and competing interests.
 

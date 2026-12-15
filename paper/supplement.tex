@@ -570,8 +570,8 @@ A fixed fee at least as large as the maximum feasible gap guarantees
 expected break-even throughout the menu and leaves all deficits unchanged.
 
 Here the gap is that of the payment in the original ranks.
-Under a variance ceiling, Corollary~3.1 gives sharp error bounds for
-both the premium and the payments. With switch $\tau$, write $z=\tau-m$.
+Under a variance ceiling and with $\iota_0>0$, Corollary~3.1 gives sharp
+error bounds for both the premium and the payments. With switch $\tau$, write $z=\tau-m$.
 For excess cost at most $h\delta$, with $0\le\delta\le\eta^2/4$,
 both the worst premium error and the worst $L^1(P_X)$ payment error
 have order $h\sqrt{\min(\delta,z)}$.
@@ -599,7 +599,8 @@ The global derivative bounds on $Q_X$ imply a bounded interval of support
 and a density between $1/B_X$ and $1/b_X$ there, almost everywhere.
 To allow unbounded losses, let $Q_X$ instead be strictly increasing and
 locally bi-Lipschitz on $(0,1)$ with $Q_X\in L^p$, $2<p<\infty$.
-Keep the marginal restrictions. The correspondence with slopes holds
+Keep the bounds $\iota_-\le I'\le\iota_+$, where $\iota_-$ may now vanish.
+The correspondence with slopes holds
 on each compact rank interval, hence almost everywhere. The upper
 payment quantile has increments bounded by those of $Q_X$, so its
 centered version is dominated in convex order by $Q_X-\E X$.
@@ -633,8 +634,11 @@ If the lower endpoint payment is free, the score also contains minus
 $\lambda_Q$ times that payment.
 
 \begin{prop}[Positive loading]\label{p:loading}
-For the uniform loss and marginal bounds of Section~6.2, with expected retention plus the loaded quantile premium, fix $\lambda_Q>0$ and $37/192<v<1/3$. The optimal
-slope at variance $v$ is unique up to null sets. It has the form
+As in Section~6.2, let $X$ be uniform on $[0,2]$, $m=1/2$ and
+$1/2\le I'\le1$, so the payment slope satisfies $1\le g\le2$.
+Keep $I(0)=0$. Minimize expected retention plus the loaded quantile
+premium over contracts with $\var I(X)=v$, where $\lambda_Q>0$ and
+$37/192<v<1/3$. The optimal slope is unique up to null sets. It has the form
 \[
  g_0+\ind_{(u,u+\ell)},\qquad g_0=1+\ind_{(1/2,1)},\qquad
  0<u<u+\ell\le 1/2 .
