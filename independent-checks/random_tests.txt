@@ -1,0 +1,20 @@
+Theorem 8.1 violations 0 of 60000 | largest ratio to the bound for each p {2: 1.0, 2.2: 0.704, 3: 0.988, 5: 1.0, 20: 1.0, inf: 1.0}
+Theorem S1.1: |F|_1, W_inf | competitors 8486 deficit 1e-17..2e-01
+   1e-17..1e-13 n=883 max ratios [2.13 1.46]
+   1e-13..1e-10 n=1374 max ratios [2.37 1.45]
+   1e-10..1e-7 n=2364 max ratios [2.62 1.42]
+   1e-7..1e-4 n=2185 max ratios [2.63 1.35]
+   1e-4..1e1 n=1680 max ratios [2.38 1.13]
+Proposition S2.1: |F|_1, W_inf | competitors 5920 deficit 1e-17..8e-02
+   1e-17..1e-13 n=352 max ratios [3.   1.82]
+   1e-13..1e-10 n=765 max ratios [3.   1.82]
+   1e-10..1e-7 n=1744 max ratios [3.   1.82]
+   1e-7..1e-4 n=2103 max ratios [3.1  1.82]
+   1e-4..1e1 n=956 max ratios [3.17 1.78]
+Theorem S1.2, a=1-t: |F|_1, W_inf, W_1, W_1.5, W_2, W_4 | competitors 2866 deficit 1e-17..2e-01
+   1e-17..1e-13 n=276 max ratios [1.94 1.43 1.88 0.88 1.   1.04]
+   1e-13..1e-10 n=456 max ratios [2.25 1.43 1.72 0.94 1.02 1.04]
+   1e-10..1e-7 n=858 max ratios [2.56 1.39 1.24 0.95 1.02 1.01]
+   1e-7..1e-4 n=743 max ratios [2.41 1.3  1.59 0.93 0.98 0.93]
+   1e-4..1e1 n=533 max ratios [2.21 1.12 1.74 0.92 0.79 0.79]
+Proposition S4.1 violations 0 of 20000 | smallest margin -1.1e-10

@@ -53,4 +53,4 @@ The recorded Linux validation used Lean 4.19.0, Mathlib v4.19.0 and the locked d
 
 [The audit](AUDIT.txt) covers 972 safe declarations in 68 modules, including generated declarations. The audit rejects project axioms and checks every transitive axiom dependency against propext, Quot.sound and Classical.choice. It also reports 126 individual results. The order of the axiom names may vary. `Statements.lean` and `Audit.lean` are inspection drivers outside the module count. Neither the declaration count nor the selected result count measures the fraction of the paper verified.
 
-OpenAI ChatGPT contributed to the proofs and accompanying text.
+Large language models wrote the proofs and this guide, mainly OpenAI ChatGPT. Lean checks the proofs. Whether the formal statements say what the paper says needs human review, and no independent expert has done it.

@@ -1,0 +1,13 @@
+family q=delta^(1/6)/2 at critical loading, and same q at lambda=0
+1e-3 q=0.1581  crit: W2/pred=0.719 M/L=3.192 L^1.5/pred=0.62   lam0: W2/pred=0.743 M/L=2.542 L^1.5/pred=0.90
+1e-4 q=0.1077  crit: W2/pred=1.023 M/L=3.456 L^1.5/pred=0.69   lam0: W2/pred=0.999 M/L=2.760 L^1.5/pred=0.95
+1e-5 q=0.0734  crit: W2/pred=1.256 M/L=3.644 L^1.5/pred=0.75   lam0: W2/pred=1.157 M/L=2.897 L^1.5/pred=0.97
+1e-6 q=0.0500  crit: W2/pred=1.446 M/L=3.751 L^1.5/pred=0.80   lam0: W2/pred=1.278 M/L=3.002 L^1.5/pred=0.99
+1e-7 q=0.0341  crit: W2/pred=1.605 M/L=3.822 L^1.5/pred=0.84   lam0: W2/pred=1.327 M/L=3.064 L^1.5/pred=0.99
+1e-8 q=0.0232  crit: W2/pred=1.709 M/L=3.865 L^1.5/pred=0.88   lam0: W2/pred=1.361 M/L=3.090 L^1.5/pred=1.00
+1e-9 q=0.0158  crit: W2/pred=1.816 M/L=3.924 L^1.5/pred=0.91   lam0: W2/pred=1.387 M/L=3.095 L^1.5/pred=1.00
+layers (lower slope 0), fixed interior switch: local exponent of sup W2 (claim 1/2), of slope mass (claim 1/3)
+1e-3: W2 exp 0.466  M exp 0.343
+1e-4: W2 exp 0.498  M exp 0.342
+1e-5: W2 exp 0.500  M exp 0.337
+1e-6: W2 exp 0.500  M exp 0.333

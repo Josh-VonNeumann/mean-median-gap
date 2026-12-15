@@ -1,0 +1,1 @@
+Thm 7.1, exact rationals: violations 0 of 40000 | nonzero equalities 5949 | max ratio 1.0

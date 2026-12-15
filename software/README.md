@@ -73,4 +73,4 @@ The [theorem listing](lean/THEOREMS.txt) and [axiom audit](lean/AUDIT.txt) are o
 
 ## Software provenance
 
-OpenAI ChatGPT contributed to the mathematical arguments, Lean and Python code and documentation. Numerical suggestions developed with Anthropic Claude informed the choice of test cases. This archive contains the project's checks and their outputs. External dependencies are identified by `numerics/requirements.txt`, `lean/lean-toolchain` and `lean/lake-manifest.json`. They are downloaded separately under their respective terms.
+Large language models wrote this software. OpenAI ChatGPT did the main work on the mathematical arguments, the Lean and Python code and the documentation. Numerical suggestions developed with Anthropic Claude informed the choice of test cases. No independent expert has reviewed it. This archive contains the project's checks and their outputs. External dependencies are identified by `numerics/requirements.txt`, `lean/lean-toolchain` and `lean/lake-manifest.json`. They are downloaded separately under their respective terms.

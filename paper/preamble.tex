@@ -1,0 +1,50 @@
+% Shared preamble for the public version of the paper and its supplement.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,textwidth=15.2cm,textheight=23.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,caption,graphicx,array,enumitem,tikz,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\urlstyle{same}
+
+\newtheoremstyle{gap}{\medskipamount}{\medskipamount}{\itshape}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{gap}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}{Lemma}[section]
+\newtheorem{cor}{Corollary}[section]
+\newtheorem{prop}{Proposition}[section]
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\setlist{leftmargin=1.65em,topsep=4pt,itemsep=2pt,parsep=0pt}
+\captionsetup{font=small,labelfont=bf}
+\clubpenalty=9000 \widowpenalty=9000 \displaywidowpenalty=7000
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\numberwithin{equation}{section}
+
+\newcommand{\head}[1]{\par\medskip\noindent{\bfseries\itshape #1.}\enspace}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\cx}{\preceq_{\mathrm{cx}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+\newcommand{\RepoURL}{https://github.com/Josh-VonNeumann/mean-median-gap}
+\author{A project by Josh-VonNeumann, written by large language models}
+\date{Public version of 16 December 2026, based on version 14. Not peer reviewed.}
+
+% The notice on the first page. #1 says where the reader finds the details.
+\newcommand{\MadeByNotice}[1]{\begin{center}\setlength{\fboxsep}{8pt}%
+\fbox{\begin{minipage}{.93\linewidth}\small
+\textbf{How this was made.} A person chose the broad direction. Large language
+models did the rest: the specific problem, the literature search, the proofs,
+the code and the text. No independent expert has checked the result.
+The two-sided estimate of Theorem~3.1, in normalized units, is verified in Lean~4.
+Many other results rest on written proofs. #1\end{minipage}}\end{center}}

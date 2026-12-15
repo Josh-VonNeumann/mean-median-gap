@@ -1,0 +1,867 @@
+\documentclass[11pt]{article}
+\input{preamble.tex}
+\renewcommand{\thesection}{S\arabic{section}}
+\hypersetup{pdftitle={Supplement to Sharp stability and loss of uniformity for the mean--median gap},pdfauthor={Josh-VonNeumann, with large language models}}
+\title{Supplement to\\sharp stability and loss of uniformity\\for the mean--median gap}
+\begin{document}
+\maketitle
+\MadeByNotice{Section~\ref{s:formal} lists what is formalized. The article gives the details.}
+
+\noindent Sections~\ref{s:scales} and~\ref{s:small} study the two ends
+of the lower variance branch when the lower slope can vanish.
+Section~\ref{s:matrix} extends the comparison at fixed variance to
+several dimensions. Section~\ref{s:quantile} treats quantile premiums.
+Section~\ref{s:formal} records the scope of the proofs in Lean and
+the numerical checks. Numbers without an S refer to the article.
+
+\head{Notation}
+Write $\T f(t)=\int_t^1f(s)\dd s$ and
+$K(t,s)=\min(t,s)-ts$. Quantiles are nondecreasing and centered
+unless stated otherwise. For slopes $g$, $D(g)$ is mean minus
+quantile at the specified rank, $V(g)$ is the variance, and $P_g$
+the centered law. For general increments use the conventions of Section~2.
+
+\section{Two endpoint weights near the peak}\label{s:scales}
+The uniform tail condition (5.2) can fail as the switch approaches rank
+one. We determine how the weight at \emph{each} end of the shrinking
+tail affects the slope error. For power tails we also find the error
+in every Wasserstein distance. Section~\ref{s:small} deals with the
+other end of the lower branch, where the switch approaches the split.
+
+\subsection{The sharp slope scale}
+Fix $m\in[\eta,1-\eta]$, $0<\eta\le1/2$, and measurable bounds
+$0\le a\le b\le B$, $0<h_0\le b-a\le h$. On the lower branch set
+\[
+ g_\star=a+(b-a)\ind_{(m,\tau)},\quad v=V(g_\star),\quad
+ q=1-\tau,\quad z=\tau-m .
+\]
+Here $0<q\le\eta/2$, so $z\ge\eta/2$. We take suprema over slopes
+$a\le g\le b$ with gap deficit $\Delta=D(g_\star)-D(g)\le h\delta$
+and either $V(g)=v$ or $V(g)\le v$. The same orders hold for each
+choice. Constants may depend on $\eta,B,h_0,h$ and the distance
+order $j$, uniformly in $q$ and sufficiently small $\delta>0$.
+
+\head{The variance identity}
+Write $c_m(t)=-t$ below $m$ and $c_m(t)=1-t$ above $m$.
+For $F=g-g_\star$ let
+\[
+ Y(x)=\int_0^1\big(\ind_{\{x>t\}}-(1-t)\big)F(t)\dd t,\qquad
+ W_j=W_j(P_g,P_{g_\star})=\norm Y_j .
+\]
+Thus $Y$ is the centered primitive of $F$ and $\Delta=-\int c_m F$.
+With $T(t)=\int K(t,s)g_\star(s)\dd s$, put $\gamma=T(\tau)/q$
+and $\omega=T-\gamma c_m$. Equation (5.1) gives
+\[
+ 2\gamma\Delta=v-V(g)+\norm Y_2^2+2\int\omega F,\qquad \omega F\ge0.
+\]
+Indeed $T/(1-t)$ is nondecreasing. Since $g_\star\ge h_0$ on
+$(m,m+\eta/2)$, the kernel bound
+$K(t,s)\ge t(1-t)s(1-s)$ gives $T(t)\gtrsim t(1-t)$.
+Together with $T(t)\le Bt(1-t)/2$ this yields $\gamma\asymp1$.
+
+\head{The two weights}
+The function $\omega$ vanishes at $\tau$ and at one. Its inward
+derivatives there are
+\[
+ k=\frac{R_\tau}{q},\qquad R_\tau=\int_\tau^1(1-s)a(s)\dd s,\qquad
+ k'=\frac1q\int_\tau^1(s-\tau)a(s)\dd s .
+\]
+In fact $T''=-g_\star$ almost everywhere, so the derivatives are
+$\omega'(\tau+)=k$ and $-\omega'(1-)=k'$. The smaller weight
+$k_*=\min(k,k')$ determines where a perturbation costs least.
+A term with zero denominator in a minimum is omitted.
+
+\begin{thm}[Slope scale]\label{t:slopezero}
+Define
+\begin{equation}\label{eq:zeroL}
+ S=\min\{\delta^{1/3},\sqrt{\delta/k_*},q+\sqrt\delta\}.
+\end{equation}
+Then $\sup\norm F_1\asymp\sup W_\infty\asymp S$.
+\end{thm}
+\begin{proof}
+\emph{Upper bounds.}
+Write $M_F=\norm F_1$. Since $Y$ is $h$-Lipschitz and monotone on
+each of the three intervals cut out by $m,\tau$, the estimates in
+Proposition~5.1 give
+\[
+ \norm Y_\infty^3\le8h\norm Y_2^2,\qquad
+ M_F\le6\norm Y_\infty,\qquad \norm Y_\infty\le M_F .
+\]
+The variance identity yields $M_F\lesssim\delta^{1/3}$.
+Only the tail contributes positively to $\int c_m F$, so
+$\int |c_m F|\le h(\delta+q^2)$. Outside intervals of length $u$
+at zero and one, $|c_m|\ge u$. Hence
+$M_F\le 2hu+h(\delta+q^2)/u$, giving $M_F\lesssim q+\sqrt\delta$.
+
+To obtain the remaining bound suppose $k_*>0$. On the left of $m$
+we have $\omega(t)\ge\gamma t$. On $(m,\tau)$ integration of
+$T''=-b$ gives
+\begin{equation}\label{eq:curvature}
+ |\omega(\tau-u)|=ku+\int_0^u(u-s)b(\tau-s)\dd s,\qquad 0<u<z .
+\end{equation}
+On the tail $-B\le\omega''\le0$. At distance $u\le k_*/B\le q/2$
+from either endpoint, $\omega\ge k_*u-Bu^2/2\ge k_*u/2$.
+Concavity between these two neighborhoods therefore gives
+\[
+ \omega(t)\ge\tfrac12 k_*\min\{t-\tau,1-t,k_*/B\},
+ \qquad \tau<t<1.
+\]
+The neighborhoods of radius $M_F/(8h)$ around $0,\tau,1$ contain
+at most half the mass of $|F|$. Integrating the three weight bounds
+over their complement gives $\delta\gtrsim k_*M_F\min(M_F,k_*)$.
+When $\delta\le k_*^3$, this implies
+$M_F\lesssim\sqrt{\delta/k_*}$ if $M_F\le k_*$, while for
+$M_F>k_*$ it gives $M_F\lesssim\delta/k_*^2\le\sqrt{\delta/k_*}$.
+For larger $\delta$ the cubic estimate suffices.
+
+\head{A transfer at the switch}
+We give an exact-variance construction with a variable transfer width
+$\ell$. It will also provide the lower bound for power tails.
+For $0<x\le c\ell$, $0<\ell\le q$ and a sufficiently small fixed $c$,
+put
+\begin{equation}\label{eq:spread}
+ F=h_0\{(x/\ell)\ind_{(\tau,\tau+\ell)}-\ind_{(\tau-d,\tau)}\}.
+\end{equation}
+The total addition is $h_0x$. Choose the deletion length $d$ so that
+$2\int TF+\norm Y_2^2=0$. At $d=0$ the variance increases.
+The positive contribution to $\int TF$ is $O(qx)$ by the upper
+bound on $T$. At $d=Cx$ the negative contribution is at most
+$-h_0\gamma q Cx+O(C^2x^2)$ since $T$ is uniformly Lipschitz.
+The uncentered primitive has size $O_C(x)$ on an interval of length
+at most $q+Cx$ and vanishes elsewhere, so $\norm Y_2^2=O_C(qx^2)$.
+Choose $C$ large and then $c$ small. This gives a negative variance
+change at $Cx$ and ensures $Cx\le z$. Continuity gives a root.
+
+At a root, expanding $T$ about $\tau$ yields
+$q|x-d|\lesssim x\ell+x^2+qx^2\lesssim x\ell$.
+After both intervals the uncentered primitive equals $h_0(x-d)$.
+The contribution of the remaining tail to its squared integral is
+therefore $O(x^2\ell^2/q)=O(x^2\ell)$. On the two intervals use
+\eqref{eq:curvature} and $\omega(\tau+u)\le ku$ to bound
+$\int\omega F$ by a constant times $kd^2+d^3+kx\ell$.
+The variance identity now gives
+\begin{align}
+ \norm Y_2^2&\lesssim x^2\ell+q(x-d)^2\lesssim x^2\ell,\notag\\
+ \Delta&\lesssim x^2\ell+kx\ell+x^3,\qquad
+ W_j\gtrsim x\ell^{1/j} .\label{eq:spreadcost}
+\end{align}
+For the last bound, on at least half of the affine ramp of length
+$\ell$, the absolute centered displacement is at least $h_0x/4$.
+
+\head{Choosing the cheaper endpoint}
+If $k\le k'$, take $\ell=x/c$ in \eqref{eq:spread}. The cost is
+$O(x^3+kx^2)$ for $x\le cq$. One may also use a full adjacent
+interval of length $x$ as in Theorem~5.1, with $d\le2x$ for small $x/q$.
+
+If $k'<k$, add $h_0$ on $(1-x,1)$ and subtract $h_0$ on
+$(\tau-d,\tau)$. The gain in $\int TF$ is $O(x^2)$ because
+$T(t)\le B(1-t)/2$. At $d=Cx^2/q\le x$ the loss is at least
+a constant times $Cx^2$ since $T\gtrsim q$ on the deletion interval.
+The primitive has squared integral $O(x^3+qd^2)=O(x^3)$.
+For fixed large $C$ and sufficiently small $x/q$, continuity again
+gives a root. On the tail, concavity gives $\omega(t)\le k'(1-t)$.
+The deficit is thus
+$O(k'x^2+kd^2+d^3+x^3)=O(k'x^2+x^3)$ since $k\le Bq/2$.
+
+Both constructions give $W_\infty\gtrsim x$.
+When $q\ge\sqrt\delta$, we have $S\le2q$ and may take $x$ a small
+multiple of $S$. The inequalities $S^3\le\delta$ and
+$k_*S^2\le\delta$ ensure the required budget.
+
+\head{A switch within $\sqrt\delta$ of rank one}
+If $q<\sqrt\delta$, then $S\asymp\sqrt\delta$.
+For completeness, delete $h_0$ on $(\tau-u,\tau)$ with
+$u=c_1\sqrt\delta$ and add $h_0$ on $(0,y)$ with $0\le y\le\sqrt\delta$.
+For small $\delta$ these intervals stay on opposite sides of $m$.
+The variance change is $\int (T+T_g)F$ with
+$T_g(t)=\int K(t,s)g(s)\dd s$. The sum of the two potentials is
+uniformly comparable to $t(1-t)$ by the bound on $T$.
+The loss is $O(qu+u^2)$ and the gain at $y=\sqrt\delta$ is
+at least a fixed multiple of $\delta$. With $c_1$ small a root
+exists and $\Delta=h_0(y^2/2+qu+u^2/2)\le h\delta$.
+The deletion gives $W_j\gtrsim u^{1+1/j}$ for all $j$, including
+the required $W_\infty$ bound.
+\end{proof}
+
+\head{Why one tail moment is insufficient}
+The second endpoint matters even for one fixed band.
+Take $0<q_1<\eta/2$, $q_{n+1}=q_n^3$, let $a$ be the indicator of
+the union of $(1-q_n,1-q_n+q_n^2)$ and put $b=a+1$.
+At $q=q_n$ the first interval in the remaining tail gives
+$k\asymp q^2$ and $k'\asymp q^3$. Later intervals have total
+length $O(q^6)$ and do not affect these orders. For $\delta=q^{10}$
+the scale using only $k$ would be $q^4$, whereas \eqref{eq:zeroL}
+gives $q^{7/2}$.
+
+\head{Why the peak restriction matters}
+At the opposite endpoint let $\tau=m+z$ in the band $[0,1]$.
+Now $k=k'=0$ and $\gamma=\int_m^\tau s\dd s\asymp z$.
+The variance identity gives $W_2^2\le2\gamma\delta$, so
+$\norm F_1^3+W_\infty^3\lesssim z\delta$ by the bounds
+$\norm F_1\le6\norm Y_\infty$ and $\norm Y_\infty^3\le8h\norm Y_2^2$
+in the proof of Proposition~5.1. Both bounds are independent of $z$.
+Section~\ref{s:small} shows that $\sup\norm F_1$ and $\sup W_\infty$
+both have order $(z\min\{\delta,z\})^{1/3}$ for $0<z\le\eta/2$,
+at exact variance or under the ceiling. At $\delta=z^2$ the order
+is $z$, whereas $\min(S,\sqrt z)=z^{2/3}$. Adding $\sqrt z$ to
+\eqref{eq:zeroL} would miss the degeneration of $\gamma$.
+
+\subsection{Power tails and distances below order two}\label{s:power}
+For $a(t)=(1-t)^{\alpha_T}$, $\alpha_T>0$, direct integration gives
+$k=q^{\alpha_T+1}/(\alpha_T+2)$ and $k'=k/(\alpha_T+1)$.
+Keep the preceding assumptions on $b$, $q$ and the suprema.
+Constants may now depend on $\alpha_T$.
+A perturbation of fixed total mass can be distributed across
+different widths of tail. For $j<2$ this choice of width affects
+the order of $W_j$.
+
+\begin{thm}[Power tails]\label{t:power}
+For $2\le j\le\infty$, $\sup W_j\asymp S^{1+1/j}$.
+This also holds for $1\le j<2$ except in the range
+$k^3\le\delta\le q^3$, where
+\begin{equation}\label{eq:power}
+ \sup W_j\asymp\sqrt\delta\,\ell^{1/j-1/2},\qquad
+ \ell=\min\{q,\delta/k^2\}.
+\end{equation}
+The formulas agree in order at both boundaries.
+At exact variance the supremum over all levels for $1\le j<2$
+has order $\delta^{1/2+(1/j-1/2)/(2\alpha_T+3)}$.
+\end{thm}
+\begin{proof}
+\emph{Three estimates for $W_1$.}
+Write $M_F=\norm F_1$ and $d_t=1-t$. On the tail direct integration gives
+\[
+ \omega(t)=d_t\,\frac{q^{\alpha_T+1}-d_t^{\alpha_T+1}}
+                           {(\alpha_T+1)(\alpha_T+2)}
+ \gtrsim k\min(t-\tau,1-t).
+\]
+Indeed $1-u^{\alpha_T+1}\ge1-u$ on $[0,1]$ with $u=d_t/q$.
+By \eqref{eq:curvature}, the variance identity and the bound to the
+left of $m$, $\int\min(t,|t-\tau|,1-t)|F(t)|\dd t\lesssim\delta/k$.
+Project the sign test against $T$ as in Proposition~5.1.
+The multiplier is uniformly bounded since $T(\tau)=\gamma q\gtrsim q$
+and the test at $\tau$ has modulus at most $2\tau q$.
+Also $2|\int TF|=v-V(g)+\norm Y_2^2\lesssim\delta$.
+Consequently $W_1\lesssim\delta/k$.
+A second bound, $W_1\lesssim q^2+\delta$, follows from
+$W_1\le2\int t(1-t)|F|\le2\int|c_m F|$.
+
+For the third bound, estimate the two sides of the switch separately.
+Since $b\ge h_0$, the integral in \eqref{eq:curvature} dominates
+$h_0u^2/2$. Fubini and Cauchy--Schwarz give
+\[
+ \int_0^\tau |Y(t)-Y(m)|\dd t
+ \le\int_0^m t|F|+\int_m^\tau(\tau-t)|F|
+ \lesssim\delta+\sqrt{\delta M_F}\lesssim\delta^{2/3}.
+\]
+On the tail $\int_\tau^1|Y|\le\sqrt q\,W_2\lesssim\sqrt{q\delta}$.
+As $\int Y=0$, the sum of the last two bounds controls
+$\tau|Y(m)|$. Hence $W_1\lesssim\delta^{2/3}+\sqrt{q\delta}$.
+
+\head{Combining the estimates}
+If $\delta\le k^3$, then $S\asymp\sqrt{\delta/k}$.
+If $\delta\ge q^3$, then $S\asymp q+\sqrt\delta$.
+In these two ranges the first and second estimates, respectively,
+give $W_1\lesssim S^2$. Interpolation with $W_\infty\lesssim S$
+gives the upper bound for all $j$.
+In the middle range $S\asymp\delta^{1/3}$ and
+$\delta^{2/3}\le\sqrt{q\delta}$. Thus
+\[
+ W_1\lesssim\min(\delta/k,\sqrt{q\delta})=\sqrt{\delta\ell}.
+\]
+Interpolation with $W_2\lesssim\sqrt\delta$ gives \eqref{eq:power},
+and interpolation between $2$ and $\infty$ gives the other orders.
+
+\head{Matching constructions}
+For $q\ge\sqrt\delta$, use \eqref{eq:spread} with $x$ a sufficiently
+small multiple of $S$ and $\ell=x/c$. Since $k\asymp k'$, the cost
+fits the budget and $W_j\gtrsim x^{1+1/j}$. For $q<\sqrt\delta$
+use the last construction of Theorem~\ref{t:slopezero}.
+For \eqref{eq:power} take the stated $\ell$ and
+$x=c\sqrt{\delta/\ell}$ in \eqref{eq:spread}.
+Both $q$ and $\delta/k^2$ are at least $\delta^{1/3}$ in the middle
+range, so $x\le c\ell$. Since $\ell\le\delta/k^2$,
+the three terms in \eqref{eq:spreadcost} are bounded by
+$c^2\delta$, $c\delta$ and $c^3\delta$, respectively.
+Choosing $c$ small proves the lower bound.
+
+\head{Worst variance levels}
+For the last assertion put $q_0=\delta^{1/(2\alpha_T+3)}$.
+For $q\ge q_0$ near the peak use $W_1\lesssim\delta/k$, and for
+$q\le q_0$ use $W_1\lesssim\delta^{2/3}+\sqrt{q\delta}$.
+Both give $W_1\lesssim\sqrt{q_0\delta}$.
+On the remaining lower switches $R_\tau/q^2$ is bounded below,
+so Theorem~5.1 applies, as it does on the upper branch and at the peak.
+Its global bound $O(\delta^{2/3})$ for $W_1$ is sufficient here.
+Interpolate with $W_2\lesssim\sqrt\delta$.
+At $q=q_0$ we have $k^3\le\delta\le q^3$ and $\ell=q_0$ in
+\eqref{eq:power}, giving equality in order.
+\end{proof}
+
+\section{A zero tail near minimum variance}\label{s:small}
+We now move the switch towards $m$. The potential at the switch may
+degenerate, even when the band width remains uniformly positive.
+This produces a second restriction on the admissible error.
+We first derive the sharp estimate, then apply it to the standard
+insurance contracts of Section~6.3.
+
+\subsection{The two restrictions on the error}
+Keep the band, rank and definitions of $F,Y,T,\gamma,\omega,\Delta$
+in Section~\ref{s:scales}. Replace the restriction on $q$ by
+\[
+ \tau=m+z,\qquad 0<z\le\eta/2,\qquad q=1-\tau,\qquad R_\tau=0 .
+\]
+Thus $q\ge\eta/2$. The maximizing slope $g_\star$ equals $b$ on
+$(m,\tau)$ and $a$ elsewhere, with $a=0$ almost everywhere on
+$(\tau,1)$. The lower slope before the split need not vanish.
+
+\begin{prop}[Near minimum variance]\label{p:smallvar}
+Take suprema over $a\le g\le b$ satisfying $\Delta\le h\delta$ and
+either $V(g)=V(g_\star)$ or $V(g)\le V(g_\star)$. For either choice,
+uniformly in $0<z\le\eta/2$ and $\delta>0$,
+\begin{equation}\label{eq:endpt}
+ \sup\norm F_1\asymp\sup W_\infty\asymp
+ L_*:=\min\{\sqrt z,(\gamma\min\{\delta,z\})^{1/3}\}.
+\end{equation}
+The constants depend only on $\eta$ and the band bounds.
+\end{prop}
+\begin{proof}
+\emph{Upper bounds.}
+The zero tail gives $\gamma=\int_0^\tau s g_\star(s)\dd s$.
+For $s\le\tau$ the kernel lies between $q t(1-t)s$ and $s$.
+Thus $q\gamma t(1-t)\le T(t)\le\gamma$.
+Integration over $(m,\tau)$ also gives $\gamma\ge\eta h_0z$.
+The negative part $F_-$ is supported on $(m,\tau)$. Expanding
+$V(g)-V(g_\star)\le0$ yields
+\[
+ \norm Y_2^2+2\int T F_+\le2\int T F_-\le2h\gamma z .
+\]
+In particular $\int t(1-t)|F|\lesssim z$ since $q\ge\eta/2$.
+Outside intervals of length $\sqrt z$ at the endpoints we have
+$t(1-t)\ge\sqrt z/2$. Using $|F|\le h$ on the two intervals gives
+$\norm F_1\lesssim\sqrt z$.
+
+The preceding display also bounds $\norm Y_2^2$ by $2h\gamma z$.
+In the variance identity (5.1), the sign $\omega F\ge0$ gives the
+alternative bound $2h\gamma\delta$. Hence
+\[
+ \norm Y_2^2\le2h\gamma\min\{\delta,z\}.
+\]
+As in Proposition~5.1, $\norm Y_\infty^3\le8h\norm Y_2^2$ and
+$\norm F_1\le6\norm Y_\infty$. Together with
+$\norm Y_\infty\le\norm F_1$, this proves both upper estimates.
+
+\head{An exact-variance transfer}
+We add a terminal interval of length $x=cL_*$ and shorten the
+interval of maximal slope by a length $d$. Concretely, take
+\[
+ F=h_0(\ind_{(1-x,1)}-\ind_{(\tau-d,\tau)}),\qquad
+ 0\le d\le d_0=C(x^2+x^3/\gamma).
+\]
+The two terms in $d_0$ compensate the linear and quadratic
+contributions to the variance change. For fixed large $C$ and
+sufficiently small $c>0$, we have $x<q$ and
+$d_0\le C(c^2+c^3)z\le z$. Moreover
+\[
+ d_0^2/x^3\le2C^2(x+x^3/\gamma^2)=O_C(c)
+\]
+since $x^3\le c^3\gamma z$ and $\gamma\gtrsim z$.
+
+The variance increases at zero deletion. At $d=d_0$ its change is at most
+\[
+ h_0\gamma x^2-c_1\gamma d_0+C_1(x^3+d_0^2).
+\]
+Indeed $T(t)=\gamma(1-t)$ on the tail, $T\gtrsim\gamma$ on the
+deletion interval and the uncentered primitive has squared integral
+$O(x^3+d_0^2)$. Here $c_1,C_1>0$ are independent of $c,C$.
+Since $\gamma d_0=C(\gamma x^2+x^3)$, taking $C$ large first and
+then $c$ small makes the last display negative. By continuity there
+is an exact root.
+
+At that root $\omega$ vanishes on the tail. On the deletion interval
+$|\omega(\tau-u)|\le Bu^2/2$ for $0<u<z$ by
+\eqref{eq:curvature} with $k=0$. The variance identity gives
+\[
+ 2\gamma\Delta\lesssim x^3+d_0^2+d_0^3\lesssim x^3 .
+\]
+Since $x^3\le c^3\gamma\delta$, decreasing $c$ if necessary makes
+the deficit admissible. The terminal ramp has oscillation $h_0x$,
+so $W_\infty\ge h_0x/2$ and $\norm F_1\ge h_0x$.
+\end{proof}
+
+\subsection{Small ceilings for layers}
+Consider Section~6.3 with the standard marginal bounds $0\le I'\le1$.
+Fix $0\le\lambda\le\lambda_{\max}<\infty$.
+For all sufficiently small $\bar v>0$, the largest slope error
+and the largest centered $W_\infty$ among feasible contracts with
+$\mathcal E_\lambda\le h\delta$ both have order
+\[
+ \big(\sqrt{\bar v}\min\{\delta,\sqrt{\bar v}\}\big)^{1/3}.
+\]
+The ceiling threshold and comparison constants may depend on
+$\lambda_{\max}$ but are uniform over the indicated loadings.
+
+\begin{proof}
+In reflected ranks the split is $m_0=1-m$, the lower bound
+$\widehat a=0$ and $h_0\le\widehat b\le B$.
+Write $G_{\bar\tau}=\widehat b\,\ind_{(m_0,\bar\tau)}$,
+where $\bar\tau$ is the switch allowed by the ceiling, and put
+$z=\bar\tau-m_0$. For small ceilings $V(G_{\bar\tau})=\bar v$
+and $z\le\eta/2$ by strict increase of the variance.
+Then $\Gamma(\bar\tau)=\int_{m_0}^{\bar\tau}s\widehat b(s)\dd s
+\asymp z$ and $V(G_{\bar\tau})\asymp z^2$, since the kernel is
+bounded above and away from zero on $(m_0,\bar\tau)^2$.
+
+For sufficiently small $\bar v>0$ we have $\bar\tau<1$ and
+$2\lambda_{\max}\Gamma(\bar\tau)\le1/2$.
+Thus $\bar\tau<t_\lambda$ by the definition of the unconstrained
+switch in Section~6.1. The optimum has $\tau=\bar\tau$ and
+$\sigma=1-2\lambda\Gamma(\bar\tau)\ge1/2$. Equation (6.2) gives
+$\Delta\le2h\delta$ for every admissible competitor.
+At exact variance $\mathcal E_\lambda=\Delta$.
+Use the ceiling upper bound in \eqref{eq:endpt} with budget
+$2\delta$ and its exact-variance lower bound with budget $\delta$.
+Here $\gamma=\Gamma(\bar\tau)\asymp z$, so the second term in
+the minimum is $O(z^{2/3})$ and determines the order for small $z$.
+Substitution of $z\asymp\sqrt{\bar v}$ gives the claim.
+\end{proof}
+
+\subsection{Size of the compensating deletion}
+The two terms in $d_0$ can have the same order. To see this, take
+$[a,b]=[0,1]$, $h_0=1$, fixed $m\in[\eta,1-\eta]$ and $x\asymp z$.
+For any exact root in the bracket of Proposition~\ref{p:smallvar},
+$d=O(z^2)$. The uncentered primitive decreases linearly to $-d$,
+stays there until $1-x$, then increases with slope one.
+Integrating it and its square gives
+\[
+ \Delta=qd+d^2/2-x^2/2,\qquad
+ \norm Y_2^2=x^3/3-dx^2+qd^2+d^3/3-\Delta^2 .
+\]
+Since $2\int\omega F=d^3/3$ and $\gamma=mz+z^2/2$,
+the variance identity gives
+$2\gamma(qd-x^2/2)=x^3/3+O(z^4)$.
+Indeed $dx^2$, $d^2$ and $\Delta^2$ are all $O(z^4)$.
+As $z\downarrow0$, division by $2\gamma q\asymp z$ therefore gives
+\[
+ d=\frac{x^2}{2q}+\frac{x^3}{6\gamma q}+O(z^3).
+\]
+Both displayed terms are of order $z^2$. Retaining only the
+linear variation of variance would miss the second one.
+
+\section{A distance supremum in several dimensions}\label{s:matrix}
+The one-dimensional comparison in Theorem~7.1 has a useful reformulation.
+Among centered laws of second moment $v$, the admissible laws are
+precisely those dominating the clipped law in convex order. Indeed,
+the proof of Theorem~7.1 gives $\T g\ge\T\zeta$, and the converse
+follows from $\T\zeta(t)\ge\T f(t)-t\delta$. Replacing the clipped
+law by a given law $\eta$ now makes sense in every dimension.
+
+For a probability law $\pi$ on $\R^d$ define its uncentered second
+moment matrix $M_\pi=\int xx^\top\dd\pi(x)$ and write
+$m_2(\pi)=\operatorname{tr}M_\pi$. Let $\mu,\eta$ have finite
+second moments and let $\Sigma$ be positive semidefinite.
+\begin{prop}\label{p:matrix}
+For $\mathcal A=\{\nu:\eta\cx\nu,\ M_\nu=M_\eta+\Sigma\}$ one has
+\[
+ \sup_{\nu\in\mathcal A} W_2^2(\mu,\nu)=W_2^2(\mu,\eta)+\operatorname{tr}\Sigma.
+\]
+If $\mu$ is absolutely continuous, a sequence in $\mathcal A$ is maximizing exactly when it converges weakly to $\eta$. In particular, the supremum is then unattained for $\Sigma\ne0$.
+\end{prop}
+
+\begin{proof}
+The bound is the coupling inequality of Alfonsi and Jourdain
+\cite[proof of Proposition~2.7, (2.2)]{AJ}. Their Lemma~2.8 describes the equality set.
+We recall the coupling and give a direct strictness argument to explain
+the limiting construction at a prescribed matrix.
+
+For $X\sim\mu$ and $Z\sim\nu$, the maximal cross moment over
+all couplings is
+\[
+ \mathcal K(\mu,\nu)=\sup\E[X\cdot Z]
+ =\tfrac12\{m_2(\mu)+m_2(\nu)-W_2^2(\mu,\nu)\}.
+\]
+Since $m_2(\nu)$ is fixed on $\mathcal A$, maximizing the distance
+amounts to minimizing $\mathcal K(\mu,\nu)$.
+
+Suppose $\eta\cx\nu$. Take an optimal quadratic coupling $(X,Y)$
+of $\mu,\eta$ and attach a martingale transition from $Y$ to $Z\sim\nu$,
+conditionally independent of $X$ given $Y$. Strassen's theorem
+\cite[Section~1]{GJ} gives this transition.
+Then $\E[X\cdot Z]=\E[X\cdot Y]$, so
+$\mathcal K(\mu,\nu)\ge\mathcal K(\mu,\eta)$. This proves the bound.
+If $\mu$ is absolutely continuous and the cross moments are equal,
+$(X,Z)$ is optimal. Brenier's theorem \cite[Section~1]{GJ} makes $Z$
+a function of $X$, hence $Z=\E[Z\mid X,Y]=Y$ almost surely.
+This gives strict inequality unless $\nu=\eta$.
+
+The key continuity property is that $\mathcal K(\mu,\cdot)$ is weakly
+continuous on sets with bounded second moments. For related stability
+of optimal plans see Naldi and Savar\'e \cite[Theorem~3.8]{NS}.
+Let $\mu_R$ be the law of the projection $X_R$ of $X$ on the closed
+ball of radius $R$ about zero. By Cauchy--Schwarz,
+\[
+ |\mathcal K(\mu,\nu)-\mathcal K(\mu_R,\nu)|
+ \le \big(\E|X-X_R|^2\big)^{1/2}\sqrt{m_2(\nu)} .
+\]
+One direction uses the projected coupling. For the other, lift a
+coupling of $X_R$ and $Z$ using the conditional law of $X$ given
+$X_R$. By gluing couplings, $\mathcal K(\mu_R,\cdot)$ is $R$-Lipschitz
+for $W_1$. Weak convergence with bounded second moments implies
+$W_1$ convergence by uniform integrability of first moments. The
+displayed bound tends to zero uniformly as $R\to\infty$, proving
+the asserted continuity.
+
+To realize the prescribed matrix, take $0<\varepsilon<1$ and add
+to $Y\sim\eta$ independent noise $Z_\varepsilon$ with law
+$(1-\varepsilon)\delta_0+\varepsilon\pi_\varepsilon$, where
+$\delta_0$ is unit mass at zero and $\pi_\varepsilon$ is uniform
+on the $2d$ signed vectors
+\[
+ \pm\sqrt{d/\varepsilon}\,\Sigma^{1/2}e_i,\qquad 1\le i\le d,
+\]
+counting multiplicities. The noise has mean zero and second moment
+matrix $\Sigma$. By conditional Jensen, the law of
+$Y+Z_\varepsilon$ dominates $\eta$ in convex order, so it belongs
+to $\mathcal A$. These laws converge weakly to $\eta$.
+Continuity of $\mathcal K$ gives sharpness and shows that every
+sequence in $\mathcal A$ converging weakly to $\eta$ is maximizing.
+
+Conversely, a maximizing sequence is tight by its fixed second moment.
+Each weak subsequential limit $\pi$ has finite second moment and
+satisfies $\eta\cx\pi$. For this last claim pass to the limit first
+for maxima of finitely many affine functions, using $W_1$ convergence.
+After subtracting one affine minorant, approximate a general finite
+convex function from below by such maxima of supporting planes.
+Now $\mathcal K(\mu,\pi)=\mathcal K(\mu,\eta)$. Under absolute
+continuity of $\mu$, strictness forces $\pi=\eta$, and tightness
+gives convergence of the whole sequence.
+\end{proof}
+
+\head{All possible limits}
+Even without absolute continuity one can characterize the weak limits of maximizing sequences. They are precisely the laws $\pi$ with
+\[
+ \eta\cx\pi,\qquad M_\pi\preceq M_\eta+\Sigma,\qquad \mathcal K(\mu,\pi)=\mathcal K(\mu,\eta),
+\]
+where $\preceq$ is the positive semidefinite order. Necessity follows from the preceding argument and lower semicontinuity of every directional second moment. Conversely start the independent noise construction at $\pi$ and use the matrix $M_\eta+\Sigma-M_\pi$. The resulting laws dominate $\eta$ by transitivity. They belong to $\mathcal A$ and converge weakly to $\pi$, so continuity of the cross moment gives the required maximizing sequence.
+
+\head{Scalar second moments}
+If we retain $\eta\cx\nu$ and prescribe only $m_2(\nu)=v\ge m_2(\eta)$, take any positive semidefinite $\Sigma$ with trace $v-m_2(\eta)$. The same upper bound holds for every such $\nu$, and the construction approaches the supremum. For a one-dimensional centered $f$ and its clipped $\zeta$ this gives
+\[
+ \norm{f-\zeta}_2^2+v-\norm \zeta_2^2=v-\norm f_2^2+2\Lambda,
+\]
+recovering (7.1). The argument concerns the comparison class. A fixed moment envelope can preclude these escaping second moments.
+
+\section{Quantile premiums}\label{s:quantile}
+Keep the loss, marginal bounds and common anchor of Section~6.
+Take $\iota_0>0$ unless stated otherwise. Here the buyer compares
+expected retention plus a premium based on the payment quantile.
+The direction of the resulting gap matters for applying Section~3.
+
+\subsection{Quantile premiums and contractual restrictions}
+Consider
+\[
+ \E[X-I(X)]+Q_{I(X)}(m)=\E X-D_m(g).
+\]
+This criterion may reward a shortfall of the premium below the expected
+payment. With a risk-neutral buyer, a break-even restriction
+$\pi\ge\E I(X)$ alone makes no insurance weakly preferable if available.
+We use this criterion for a comparison within a prescribed menu.
+A fixed fee at least as large as the maximum feasible gap guarantees
+expected break-even throughout the menu and leaves all deficits unchanged.
+
+Here the gap is that of the payment in the original ranks.
+Under a variance ceiling, Corollary~3.1 gives sharp error bounds for
+both the premium and the payments. With switch $\tau$, write $z=\tau-m$.
+For excess cost at most $h\delta$, with $0\le\delta\le\eta^2/4$,
+both the worst premium error and the worst $L^1(P_X)$ payment error
+have order $h\sqrt{\min(\delta,z)}$.
+
+The distinction between an exact variance and a ceiling is already
+visible in the uniform example of Section~6.2. An exact target $1/3$
+forces slope two and gap zero. A ceiling of $1/3$ permits the peak
+slope $1+\ind_{(1/2,1)}$ with variance $37/192$ and gap $1/8$.
+
+\head{Deductibles and limits}
+A positive minimum marginal payment excludes both flat regions
+and pure layers. If $\iota_-$ may vanish, the tail tests in
+Section~5.1 apply as long as the available width stays positive.
+At a fixed lower-branch switch $m<\tau<1$, an initial deductible
+preserves the original centered rates whenever the lower slope is
+positive on a set of positive measure beyond the switch. If the
+entire tail permits zero slope, a policy limit can produce slower
+fixed-level rates. For the value-at-risk objective in Section~6,
+apply the tests to the reflected payment slope. A compulsory
+flat region, where both bounds vanish, also violates the width condition
+and lies outside these lower constructions.
+
+\head{Unbounded losses}
+The global derivative bounds on $Q_X$ imply a bounded interval of support
+and a density between $1/B_X$ and $1/b_X$ there, almost everywhere.
+To allow unbounded losses, let $Q_X$ instead be strictly increasing and
+locally bi-Lipschitz on $(0,1)$ with $Q_X\in L^p$, $2<p<\infty$.
+Keep the marginal restrictions. The correspondence with slopes holds
+on each compact rank interval, hence almost everywhere. The upper
+payment quantile has increments bounded by those of $Q_X$, so its
+centered version is dominated in convex order by $Q_X-\E X$.
+At exact variance, Theorem~8.1, with the cut taken at $m$,
+therefore yields
+\[
+ \big\|(I-I^\star)(X)-\E[(I-I^\star)(X)]\big\|_2^2
+ \le 2\norm{X-\E X}_p^{p/(p-1)}\,\Delta^{(p-2)/(p-1)},
+\]
+where $\Delta$ is excess cost under the quantile premium. For instance,
+a Pareto loss with tail index greater than $p$ satisfies this moment
+condition even though its quantile has unbounded slope.
+
+\subsection{A multiplicative quantile loading}
+A multiplicative loading may still leave the premium below the
+expected payment.
+The following calculation concerns its mathematical effect within a
+fixed menu. A sufficiently large common fee can again secure
+break-even without changing the optimizer. Fix the
+lower endpoint payment and replace the quantile premium by
+$(1+\lambda_Q)Q_{I(X)}(m)$ with $\lambda_Q>0$. Up to a constant, minimizing cost
+now maximizes $\int c_{m,\lambda_Q}(t)g(t)\dd t$, where
+\[
+ c_{m,\lambda_Q}(t)=
+ \begin{cases}
+ -t-\lambda_Q,&t<m,\\
+ 1-t,&t>m .
+ \end{cases}
+\]
+If the lower endpoint payment is free, the score also contains minus
+$\lambda_Q$ times that payment.
+
+\begin{prop}[Positive loading]\label{p:loading}
+For the uniform loss and marginal bounds of Section~6.2, with expected retention plus the loaded quantile premium, fix $\lambda_Q>0$ and $37/192<v<1/3$. The optimal
+slope at variance $v$ is unique up to null sets. It has the form
+\[
+ g_0+\ind_{(u,u+\ell)},\qquad g_0=1+\ind_{(1/2,1)},\qquad
+ 0<u<u+\ell\le 1/2 .
+\]
+Thus every positive loading displaces the interval that starts at zero
+in the unloaded problem. If $\lambda_Q\ge1$, then $u+\ell=1/2$.
+\end{prop}
+\begin{proof}
+An optimizer must have slope two throughout the right half. Otherwise
+raising the slope to two there
+strictly raises both variance and score. Scaling the excess slope on the
+left towards zero restores the variance, since $V(g_0)=37/192<v$, and
+only improves the score further. It remains to minimize
+\[
+ d=\int_0^{1/2}(t+\lambda_Q)(g(t)-1)\dd t .
+\]
+For each fixed $d\in[0,1/8+\lambda_Q/2]$, consider the largest
+variance attainable at cost $d$.
+A maximizer exists by weak-star compactness in $L^\infty$. Indeed, the
+constraints are weak-star closed and the primitives converge uniformly
+under weak-star convergence by equicontinuity. The maximum is strictly
+increasing in $d$, since one can interpolate towards slope two to reach
+any larger cost. It is continuous by compactness and interpolation of a
+maximizer towards either endpoint. Its endpoint values are $37/192$
+and $1/3$. Thus the least feasible cost is the unique one at which the
+maximum equals $v$.
+
+Fix this interior cost and a variance maximizer $g$. Differentiating
+along segments at this fixed cost shows that $g$ maximizes the linear
+functional with weight $T_g(t)=\int K(t,s)g(s)\dd s$.
+Since $T_g''=-g<0$ almost everywhere, $T_g(t)-\mu(t+\lambda_Q)$ is
+strictly concave for every $\mu$. Hence the ratio $T_g(t)/(t+\lambda_Q)$
+has null level sets and interval superlevel sets. Choose $\mu$ so
+that the superlevel interval on the left has $(t+\lambda_Q)\dd t$-measure
+$d$. Its indicator is the unique maximizing excess slope, by integrating
+the difference against $T_g(t)-\mu(t+\lambda_Q)$.
+
+The preceding argument gives a single interval for each maximizer.
+To show uniqueness across maximizers, write $\ell$ for its width and
+$y=d/\ell-\lambda_Q$ for its center.
+The feasible widths form a nondegenerate interval determined by
+\[
+ \lambda_Q \ell+\ell^2/2\le d\le(\lambda_Q+1/2)\ell-\ell^2/2,\qquad 0<\ell\le1/2 .
+\]
+On the left, $2T_{g_0}(t)=5t/4-t^2$. Integrating this over the interval
+and $K$ over its square gives the variance increase
+\[
+ \mathsf V_d(\ell)=5\ell y/4-\ell y^2+\ell^2(y-y^2)-\ell^3/4 .
+\]
+With $d$ fixed,
+$\mathsf V_d''(\ell)=-2d^2/\ell^3-2\lambda_Q(1+\lambda_Q)-3\ell/2<0$, proving uniqueness.
+At the largest width, where $y=\ell/2$, the derivative is
+$\lambda_Q(\ell^2-5/4)<0$. Thus $u>0$. At the smallest width, where the
+interval ends at $1/2$, the derivative is
+$(1+2\ell)[1-2\ell-\lambda_Q(1+2\ell)]/4$. For $\lambda_Q\ge1$ this is negative,
+which proves the last assertion.
+\end{proof}
+
+\section{Scope of the formal verification}\label{s:formal}
+The project uses Lean 4.19.0 and Mathlib v4.19.0. File names
+refer to the folder \texttt{software} in the
+\href{\RepoURL}{project repository}.
+In \texttt{lean/THEOREMS.txt} start with
+\texttt{RankOT.sharp\_all\_laws} at a prescribed variance and
+\texttt{RankOT.sharp\_ceiling\_laws} under a variance ceiling.
+
+
+\subsection{Probability laws, quantiles and transport}
+Divide the slopes by $h$ so that the maximum width is at most one.
+In these units the bounds on the slopes are $A/h$ and $B/h$, the
+minimum width is $\rho=h_0/h$, and the two budgets are $\delta$
+and $(A/h)e$. Energies are divided by $h^2$. The positive number
+$R$ in the statements is a lower bound for $A/B$. The Lean parameter
+$r$ in the namespace \texttt{Canc.Band} is the oriented split rank
+$m_0$, not the ratio $A/B$ in the article.
+
+The family in \texttt{RankOT.family} consists of the pushforwards of
+Lebesgue measure on $(0,1]$ by centered primitives
+\texttt{Canc.changeQ} of integrable slopes in the normalized band.
+The proofs check total mass, centering and the second moment.
+The lower quantile is defined by the infimum of $x$ for which the
+distribution function is at least $m$. For a continuous nondecreasing
+primitive, \texttt{RankOT.quantile\_map} recovers its value at rank
+$m>0$. Thus \texttt{RankOT.gap\_identity} expresses the mean minus
+this quantile as the linear slope score.
+
+For squared cost, \texttt{RankOT.minimum\_cost} proves optimality of
+the common-rank coupling among all Borel couplings. For centered
+primitives $Q,R_1$, integrate $R_1Q'$ from zero to $u$ to obtain $F(u)$.
+Monotonicity gives $Q(u)R_1(v)\le F(u)+Q(v)R_1(v)-F(v)$, with equality
+at $u=v$. Suprema of affine functions give continuous dual functions on
+value space. Thus the minimum cost is the integral of $(Q-R_1)^2$.
+
+A second proof treats every real $j\ge1$ simultaneously.
+The cost $c(x,y)=|x-y|^j$ satisfies the Monge inequality by convexity.
+For $D(u,v)=c(Q(u),R_1(v))$, \texttt{RankOT.monge\_rank} takes the
+pointwise supremum of potentials $F$ with $F(0)=0$ and
+$F(v)-F(u)\le D(v,u)-D(u,u)$ for $u\le v$.
+Extending a potential from $u$ to $v$ using the price at $v$ gives
+the reverse bound $F(v)-F(u)\ge D(v,v)-D(u,v)$ for this supremum.
+With $G(v)=D(v,v)-F(v)$, this proves $F(u)+G(v)\le D(u,v)$.
+Taking infima of $c(x,R_1(t))-G(t)$ and $c(Q(t),y)-F(t)$ over
+$t$ recovers the two potentials on the respective ranges. Strict
+sublevel sets are open. The proof of \texttt{RankOT.minimum\_monge}
+integrates these measurable functions against arbitrary couplings.
+The specialization \texttt{RankOT.minimum\_power} includes $j=1$.
+
+For $j=\infty$, a coupling with displacement bounded by $d$ gives
+two translated inequalities between the distribution functions.
+Applying the inverse at each positive rank bounds the common-rank
+displacement by $d$. Conversely that pairing attains the least
+feasible bound, as proved by \texttt{RankOT.max\_attainment}.
+
+\subsection{The joint estimate and the worst levels}
+In \texttt{Canc.Band.best\_exists} the two paths of switches cover the
+feasible interval of energies. The signs of the slope difference follow
+from the band and the chosen switch. Applying the zero-budget upper
+estimate to any competitor with at least the reference score gives
+uniqueness up to null sets. The declaration \texttt{RankOT.unique\_law}
+gives uniqueness of the centered maximizing law. For the more general
+increment setting of Proposition~2.1, \texttt{AtomicTail} checks the
+three signed integral comparisons against a dominating measure,
+including partial cuts and both choices at the median atom. It assumes
+the sign pattern and integrability of the tested products. The general
+measure path and the conversion to these hypotheses use the written proof.
+
+\texttt{Canc.cancellation} proves Lemma~3.1, including $\tau=1$.
+The variance identity precedes the projection of the dual test.
+Write $C=20/(R^2\eta)$, $M=\norm{g_1-g_2}_1/h$ in the original
+units and $Z$ for the normalized centered difference.
+The declaration \texttt{Canc.joint\_rates} gives
+\[
+ M^2\le16CL^2,\qquad \norm Z_1\le CL^2,\qquad
+ \norm Z_2^4\le16C^3L^6
+\]
+with $R=A/B$. The function \texttt{Canc.scaleSq} is $L^2$ of (3.2),
+omitting the division by $1-\tau$ when $\tau=1$.
+
+Of the four interval perturbations, two preserve variance by solving
+for a length. The proof checks continuity of the changing potential
+and both bracket signs. Two preserve the gap. In
+\texttt{Canc.block\_lower\_uniform} the squared length is at least
+$cL^2$, where $c>0$ is chosen before the rank, band and budgets.
+A quarter of that interval suffices for the lower estimates.
+\texttt{Canc.Band.sharp\_band} treats both orientations. The upper
+estimate permits a signed deficit and the lower witness has
+nonnegative deficit. Constants can differ from those in print.
+
+The declaration \texttt{RankOT.sharp\_law} bounds the supremum of
+$W_2^4$ at the target variance above and below at order $L^6$ and
+proves both directions of the variance-window estimate. With
+$u^3=\delta+e$, $u>0$ and $u+u^2\le1-m$,
+\texttt{RankOT.uniform\_law} bounds the supremum across levels between
+$\rho^4c^3u^6/4096$ and $1024C^3u^6$. For fixed interior levels at
+exact variance, \texttt{fixed\_trial} and \texttt{peak\_trial} in
+\texttt{Canc.Band} give order $\delta^3$ with explicit cutoffs.
+The trial sets agree by \texttt{RankOT.trials\_eq}. The examples in
+Section~4 are checked in \texttt{Switch}.
+
+The all-order theorems at the start of this section combine the
+transport identities with \texttt{sharp\_orders} and
+\texttt{sharp\_ceiling\_orders} in \texttt{Canc.Band}. For each
+admissible pair of budgets the same competitor witnesses the
+lower bounds for every $W_j$, including $W_\infty$.
+Under a ceiling the anchored estimates at the split and in $L^2$
+use \texttt{anchor\_upper}, \texttt{anchor\_lower} and
+\texttt{anchor\_sq\_upper}. The general anchored $L^j$ argument,
+rescaling and passage to asymptotic notation are written steps.
+
+\subsection{Vanishing slopes, contracts and moment comparisons}
+For Theorem~5.1, \texttt{Canc.effective\_rates} gives the three upper
+estimates for $M$, $\norm Z_1$ and $\norm Z_2$ under the oriented
+hypotheses on the optimizer, the sum of slopes and the weighted tail.
+The proof derives the effective floor, the reduced weight and the
+projected estimate. It includes the endpoint convention.
+The necessity proof, lower bounds with a vanishing floor and remaining
+claims of Section~5 use the written arguments.
+
+For the reflected insurance problem, \texttt{Insurance.charged}
+proves (6.2). Given the supporting loading conditions and feasibility,
+\texttt{Insurance.arc\_certificate} proves the augmented quadratic
+bound and equality of slopes at zero excess. The minimum ceiling is
+also treated separately. The passage from contracts to reflected
+slopes, selection of multipliers and the sharp rates of Section~6
+remain in the written proof.
+
+For Section~7, \texttt{Gram.prescribed\_positive} and
+\texttt{Gram.prescribed\_zero} prove feasibility and the supremum
+in (7.1) for centered monotone representatives. The two
+\texttt{Gram.attained} declarations treat strict benchmarks.
+The formal approximation uses one-sided centered steps.
+The \texttt{Sharp.envelope} and \texttt{Sharp.best} families give the
+bounds and optimal coefficients of Theorem~8.1 in the common-envelope
+class, including the endpoints. The proof includes (B.1).
+\texttt{Sparse.fixed\_variance\_sharpness} treats the series and
+kernel construction of Theorem~B.1. The passage to increment measures,
+the sharp coefficient in (7.2), Corollary~A.1, (B.3), Proposition~B.1
+and Sections~\ref{s:scales}--\ref{s:quantile} of this supplement
+remain outside the formal claims.
+
+\subsection{Audit and finite checks}
+The recorded audit in \texttt{lean/AUDIT.txt} covers 972 safe declarations
+in 68 project modules, including generated declarations.
+The only transitive axiom dependencies reported are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The software guide gives the build procedure and its dependency versions.
+The count includes auxiliary definitions.
+
+The Python checks cover the examples and the supplementary
+constructions. Rational tests include reflected weights, variance
+brackets and the supporting-multiplier inequality. These finite
+checks and their outputs are reported separately.
+
+\begin{thebibliography}{99}
+\footnotesize
+
+\bibitem{AJ}
+{\sc Alfonsi, A. and Jourdain, B.} (2020).
+Squared quadratic Wasserstein distance: optimal couplings and Lions differentiability. {\em ESAIM Probab. Stat.\/} {\bf 24,} 703--717. \doi{10.1051/ps/2020013}.
+
+\bibitem{GJ}
+{\sc Gozlan, N. and Juillet, N.} (2020).
+On a mixture of Brenier and Strassen theorems. {\em Proc. Lond. Math. Soc.\/} {\bf 120,} 434--463. \doi{10.1112/plms.12302}.
+
+\bibitem{NS}
+{\sc Naldi, E. and Savar\'e, G.} (2021).
+Weak topology and Opial property in Wasserstein spaces, with applications to gradient flows and proximal point algorithms of geodesically convex functionals. {\em Rend. Lincei Mat. Appl.\/} {\bf 32(4),} 725--750. \doi{10.4171/RLM/955}.
+\end{thebibliography}
+
+\end{document}

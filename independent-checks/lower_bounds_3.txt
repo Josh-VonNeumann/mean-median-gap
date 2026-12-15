@@ -1,0 +1,5 @@
+endpoint         n=4632 min=1.6e-08 max=0.0969
+len/(L*r*eta)    n=6000 min=0.0145 max=86.9
+window           n=1559 min=1.08e-16 max=0.0596
+switch           n=1368 min=7.25e-14 max=0.00447
+violations 0

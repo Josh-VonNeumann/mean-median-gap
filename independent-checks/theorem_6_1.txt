@@ -1,0 +1,4 @@
+delta=1e-2 cases=87  M/L: 1.105..3.175   W2/pred: 0.196 (lam=0.000,taubar=0.9000) .. 0.915 (lam=0.000,taubar=1.0000)
+delta=1e-3 cases=88  M/L: 1.024..3.422   W2/pred: 0.208 (lam=0.000,taubar=0.9684) .. 0.946 (lam=0.000,taubar=1.0000)
+delta=1e-4 cases=88  M/L: 0.996..3.609   W2/pred: 0.213 (lam=0.000,taubar=0.9900) .. 1.023 (lam=0.571,taubar=0.8923)
+delta=1e-5 cases=88  M/L: 0.996..3.739   W2/pred: 0.215 (lam=0.000,taubar=0.9968) .. 1.256 (lam=0.571,taubar=0.9266)

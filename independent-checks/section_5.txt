@@ -1,0 +1,6 @@
+competitors 36000 violations 0 {'identity': np.float64(1.2811457922312641e-08)}
+deduct 0.7 row 1 slope exponents [0.442 0.462 0.478] W2 exponents [0.651 0.688 0.714] paper (0.5, 0.75)
+unit 0.7 row 2 slope exponents [0.36  0.346 0.34 ] W2 exponents [0.5 0.5 0.5] paper (0.3333333333333333, 0.5)
+unit 0.7 row 3 slope exponents [0.493 0.496 0.498] W2 exponents [0.497 0.498 0.499] paper (None, 0.5)
+left 0.7 row 2 slope exponents [0.359 0.346 0.339] W2 exponents [0.5 0.5 0.5] paper (0.3333333333333333, 0.5)
+left 0.7 row 3 slope exponents [0.493 0.496 0.498] W2 exponents [0.497 0.498 0.499] paper (None, 0.5)
