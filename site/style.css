@@ -1,0 +1,113 @@
+/* Ledger paper: pale green stock, blue ink for entries, red ink for the worst case. */
+@font-face { font-family: "Libertinus Serif"; src: url(fonts/libertinus-serif-latin-400-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2122, U+2212; }
+@font-face { font-family: "Libertinus Serif"; font-style: italic; src: url(fonts/libertinus-serif-latin-400-italic.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2122, U+2212; }
+@font-face { font-family: "Libertinus Serif"; font-weight: 600; src: url(fonts/libertinus-serif-latin-600-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2122, U+2212; }
+@font-face { font-family: "Libertinus Serif"; src: url(fonts/libertinus-serif-greek-400-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0370-03FF; }
+@font-face { font-family: "Libertinus Serif"; font-style: italic; src: url(fonts/libertinus-serif-greek-400-italic.woff2) format("woff2"); font-display: swap; unicode-range: U+0370-03FF; }
+@font-face { font-family: "Libertinus Sans"; src: url(fonts/libertinus-sans-latin-400-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: "Libertinus Sans"; font-weight: 700; src: url(fonts/libertinus-sans-latin-700-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: "Libertinus Sans"; src: url(fonts/libertinus-sans-greek-400-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0370-03FF; }
+@font-face { font-family: "Libertinus Math"; src: url(fonts/libertinus-math-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --stock: #e3eee0;
+  --plate: #f6faf4;
+  --rule: #c3d6c0;
+  --ink: #14261c;
+  --ink-2: #44584b;
+  --blue: #2146a8;
+  --red: #b8322a;
+  --limit: #6b7f72;
+  --on-blue: #ffffff;
+  --serif: "Libertinus Serif", "Libertinus Math", "Palatino Linotype", Georgia, serif;
+  --sans: "Libertinus Sans", "Libertinus Math", "Gill Sans", "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --stock: #0d1a14;
+    --plate: #14241d;
+    --rule: #2c4337;
+    --ink: #e2ece3;
+    --ink-2: #a9bdb0;
+    --blue: #6c8fe8;
+    --red: #e0695c;
+    --limit: #879c8f;
+    --on-blue: #0d1a14;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--stock); color: var(--ink); font: 1.1875rem/1.5 var(--serif); }
+.wrap { max-width: 75rem; margin-inline: auto; padding-inline: clamp(1.125rem, 4vw, 3rem); }
+
+h1 { font-weight: 400; font-size: clamp(2rem, 1.2rem + 3vw, 3.375rem); line-height: 1.08; letter-spacing: -0.012em; margin: 0; text-wrap: balance; }
+h2 { font: 700 1.25rem/1.3 var(--sans); margin: 0; }
+h3 { font: 700 1.0625rem/1.3 var(--sans); margin: 2rem 0 0.5rem; }
+p, ul { margin: 0 0 0.9rem; max-width: 68ch; }
+ul { padding-left: 1.15em; }
+li { margin-bottom: 0.3rem; }
+sub, sup { line-height: 0; font-size: 0.72em; }
+a { color: var(--blue); text-underline-offset: 0.15em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+math { font-family: "Libertinus Math", math; font-size: 1.1em; }
+.m { white-space: nowrap; }
+math[display="block"] { max-width: 42rem; margin: 1.1rem 0 1.2rem; overflow-x: auto; overflow-y: hidden; padding-block: 0.2rem; }
+
+.top { padding-top: clamp(1.75rem, 4vw, 3rem); padding-bottom: 1.5rem; }
+.credit { margin: 0.9rem 0 0; color: var(--ink-2); max-width: 78ch; }
+
+.opening { display: grid; gap: 2rem clamp(2rem, 4vw, 3.5rem); padding-bottom: 3.5rem; }
+.abstract h2 { margin-bottom: 0.4rem; }
+.downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.4rem; margin-top: 1.3rem; font-family: var(--sans); }
+.button { background: var(--blue); color: var(--on-blue); text-decoration: none; padding: 0.55rem 1.05rem 0.6rem; border-radius: 3px; }
+.button:hover { text-decoration: underline; }
+
+.plate { margin: 0; min-width: 0; background: var(--plate); border: 1px solid var(--rule); padding: 1.1rem clamp(0.9rem, 2vw, 1.4rem) 0.6rem; align-self: start; }
+.plate-title { font: 700 1.125rem/1.3 var(--sans); margin-bottom: 0.6rem; }
+.control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; font-family: var(--sans); font-size: 1.0625rem; }
+.control input { flex: 1 1 9rem; min-width: 8rem; height: 1.75rem; accent-color: var(--blue); cursor: pointer; }
+.control output { min-width: 5.6em; font-variant-numeric: tabular-nums; }
+.plot { position: relative; margin-top: 0.4rem; min-height: 12rem; }
+.plot svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.plot text { font-family: var(--sans); font-size: 15px; fill: var(--ink-2); }
+.plot text.name { fill: var(--ink); }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.axis { stroke: var(--ink-2); stroke-width: 1; }
+.curve { fill: none; stroke: var(--blue); stroke-width: 2.25; stroke-linejoin: round; }
+.limit { fill: none; stroke: var(--limit); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.worst { fill: var(--red); stroke: var(--plate); stroke-width: 2; }
+.hair { stroke: var(--ink-2); stroke-width: 1; }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--ink); color: var(--plate); font: 0.9375rem/1.35 var(--sans); padding: 0.35rem 0.6rem; white-space: nowrap; border-radius: 3px; }
+.tip b { font-size: 1.0625rem; }
+.readout { font-family: var(--sans); font-size: 1.0625rem; line-height: 1.4; min-height: 2.8em; margin: 0.3rem 0 0.7rem; }
+figcaption { border-top: 1px solid var(--rule); padding-top: 0.7rem; font-size: 1.0625rem; line-height: 1.42; color: var(--ink-2); }
+figcaption p { margin-bottom: 0.55rem; }
+summary { cursor: pointer; font-family: var(--sans); color: var(--blue); margin-bottom: 0.4rem; }
+
+.row { display: grid; gap: 0.8rem 2rem; padding-block: 2.25rem; }
+.row > * { min-width: 0; }
+.row + .row { padding-top: 0.5rem; }
+
+.scroll { overflow-x: auto; margin-bottom: 1rem; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 0.42rem 1.6rem 0.42rem 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+thead th { font: 700 1rem/1.3 var(--sans); border-bottom-color: var(--ink-2); vertical-align: bottom; }
+.rates td, .rates tbody th { font-size: 1.3rem; }
+
+.cite { max-width: 44rem; }
+pre { font: 1rem/1.45 Consolas, "DejaVu Sans Mono", Menlo, monospace; background: var(--plate); border: 1px solid var(--rule); padding: 0.9rem 1rem; margin: 0 0 0.7rem; overflow-x: auto; }
+button { font: 1.0625rem/1.2 var(--sans); color: var(--blue); background: none; border: 1px solid currentColor; border-radius: 3px; padding: 0.5rem 0.95rem; cursor: pointer; }
+button:hover { background: var(--plate); }
+
+main { display: block; padding-bottom: 3rem; }
+
+@media (max-width: 36rem) {
+  .plot text { font-size: 23px; }
+}
+@media (min-width: 60rem) {
+  .opening { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .row { grid-template-columns: 13rem minmax(0, 1fr); }
+}

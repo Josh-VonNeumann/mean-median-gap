@@ -1,6 +1,8 @@
 # Sharp stability and loss of uniformity for the mean–median gap
 
-**This work was made almost entirely by large language models.** A person, [Josh-VonNeumann](https://github.com/Josh-VonNeumann), chose the broad direction. The models did the rest: the specific problem, the literature search, the proofs, the Lean and Python code, and the writing. OpenAI ChatGPT did the main work. ChatGPT, Anthropic Claude and Google Gemini were all used for testing. Claude also checked version 14 and prepared this public version and README.
+**Website: <https://josh-vonneumann.github.io/mean-median-gap/>**
+
+**This work was made almost entirely by large language models.** A person, Josh V. Poros (pen name of GitHub user [Josh-VonNeumann](https://github.com/Josh-VonNeumann)), chose the broad direction. The models did the rest: the specific problem, the literature search, the proofs, the Lean and Python code, and the writing. OpenAI ChatGPT did the main work. ChatGPT, Anthropic Claude and Google Gemini were all used for testing. Claude also checked version 14 and prepared this public version and README.
 
 It started as a project for fun. It has **not been peer reviewed**, and no independent expert has checked it.
 

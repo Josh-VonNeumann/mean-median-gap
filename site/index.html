@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharp stability and loss of uniformity for the mean–median gap</title>
+<meta name="description" content="If a distribution nearly maximizes its mean minus its median at a given variance, how close is it to the maximizer? A paper written by large language models, with a partial Lean 4 formalization. Not peer reviewed.">
+<link rel="canonical" href="https://josh-vonneumann.github.io/mean-median-gap/">
+
+<!-- Google Scholar. The PDF must sit in the same directory as this page. -->
+<meta name="citation_title" content="Sharp stability and loss of uniformity for the mean–median gap">
+<meta name="citation_author" content="Poros, Josh V.">
+<meta name="citation_publication_date" content="2026/12/16">
+<meta name="citation_language" content="en">
+<meta name="citation_pdf_url" content="https://josh-vonneumann.github.io/mean-median-gap/manuscript.pdf">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Sharp stability and loss of uniformity for the mean–median gap">
+<meta property="og:description" content="How close is a nearly optimal distribution to the optimal one? Written by large language models, partly verified in Lean 4, not peer reviewed.">
+<meta property="og:url" content="https://josh-vonneumann.github.io/mean-median-gap/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e3eee0'/%3E%3Cpath d='M2 25 C8 23 10 17 11 6 C12 17 14 27 16 27 C18 27 20 17 21 6 C22 17 24 23 30 25' fill='none' stroke='%232146a8' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="wrap top">
+  <h1>Sharp stability and loss of uniformity for the mean–median gap</h1>
+  <p class="credit">A project by Josh V. Poros (pen name of GitHub user <a href="https://github.com/Josh-VonNeumann">Josh-VonNeumann</a>), written by large language models. 16 December 2026. Not peer reviewed.</p>
+</header>
+
+<main>
+<div class="wrap opening">
+  <section class="abstract" aria-labelledby="abstract">
+    <h2 id="abstract">Abstract</h2>
+    <p>If a distribution nearly maximizes the mean minus the median at a given variance, how close is it to the maximizer? We restrict quantile slopes to a bounded band with uniformly positive lower bound and width. At each fixed interior variance the largest quadratic Wasserstein distance between the centered laws scales as the three-quarter power of the deficit. Across variances it scales as the square root. The worst levels approach the variance of the unconstrained maximizer at the two-thirds power of the deficit. The faster rate holds at that variance itself. Matching bounds quantify payment errors for nearly optimal insurance contracts.</p>
+    <p class="downloads">
+      <a class="button" href="manuscript.pdf">Read the paper (PDF)</a>
+      <a href="supplement.pdf">Supplement (PDF)</a>
+      <a href="https://github.com/Josh-VonNeumann/mean-median-gap">Code and Lean proofs</a>
+    </p>
+  </section>
+
+  <figure class="plate">
+    <p class="plate-title" id="fig-title">The rate holds at each variance, but not uniformly</p>
+    <div class="control">
+      <label for="tol">Shortfall allowed, <i>δ</i></label>
+      <input id="tol" type="range" min="3" max="5" step="0.05" value="3.5" aria-describedby="readout">
+      <output id="tol-value" for="tol"></output>
+    </div>
+    <div id="plot" class="plot"><noscript><p>This figure needs JavaScript. Figure 1 of the paper shows the same curve at one tolerance.</p></noscript></div>
+    <p id="readout" class="readout" aria-live="polite"></p>
+    <figcaption>
+      <p>The largest <i>W</i><sub>2</sub> distance that a shortfall <i>δ</i> allows, divided by <i>δ</i><sup>3/4</sup>, for quantile slopes between 1 and 2. Make <i>δ</i> smaller: at each fixed variance the curve settles on the dashed limit, yet its two peaks keep growing as they close in on <i>v</i><sub>⋆</sub>.</p>
+      <p>The curve plots the rate formula of Theorem 3.1, which is correct up to constant factors. The heights are not computed distances.</p>
+      <details>
+        <summary>Show the peaks as a table</summary>
+        <div class="scroll"><table id="peak-table"><thead><tr><th scope="col"><i>δ</i></th><th scope="col">Height of the peaks</th><th scope="col">Distance below <i>v</i><sub>⋆</sub></th><th scope="col">Distance above <i>v</i><sub>⋆</sub></th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </figcaption>
+  </figure>
+</div>
+
+<section class="wrap row" aria-labelledby="result">
+  <h2 id="result">Main result</h2>
+  <div>
+    <p>Let <i>δ</i> be the shortfall from the largest possible gap at a given variance. The table gives the order of the largest distance to the maximizer, between centered laws with the same variance.</p>
+    <div class="scroll"><table class="rates">
+      <thead><tr><th scope="col">Wasserstein distance</th><th scope="col">One fixed interior variance</th><th scope="col">All variances at once</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><i>W</i><sub>1</sub></th><td><i>δ</i></td><td><i>δ</i><sup>2/3</sup></td></tr>
+        <tr><th scope="row"><i>W</i><sub>2</sub></th><td><i>δ</i><sup>3/4</sup></td><td><i>δ</i><sup>1/2</sup></td></tr>
+        <tr><th scope="row"><i>W</i><sub>∞</sub></th><td><i>δ</i><sup>1/2</sup></td><td><i>δ</i><sup>1/3</sup></td></tr>
+      </tbody>
+    </table></div>
+    <p>These orders are sharp: upper and lower bounds match up to constant factors. They need slope bounds on the quantile function that stay above zero and stay apart. A slope between 1 and 2, for example, means a density between 1/2 and 1 on an interval.</p>
+
+    <h3>Theorem 3.1</h3>
+    <p>Fix a rank <i>m</i> in <span class="m">[<i>η</i>, 1 − <i>η</i>]</span> with <span class="m">0 &lt; <i>η</i> ≤ 1/2</span>, and slope bounds <span class="m">0 &lt; <i>A</i> ≤ <i>a</i> ≤ <i>b</i> ≤ <i>B</i></span> with <span class="m">0 &lt; <i>h</i><sub>0</sub> ≤ <i>b</i> − <i>a</i> ≤ <i>h</i></span>. The gap <i>D</i> is the mean minus the quantile at <i>m</i>. Let <i>g</i><sub>⋆</sub> be the slope that maximizes <i>D</i> at variance <i>v</i>. It switches between the two bounds at a distance <i>q</i> from the endpoint and <i>z</i> from the split. Let <span class="m">0 ≤ <i>δ</i>, <i>e</i> ≤ <i>η</i><sup>2</sup>/4</span> and</p>
+    <math display="block"><mi>L</mi><mo>=</mo><mo>min</mo><mrow><mo>{</mo><msqrt><mrow><mo>(</mo><mi>δ</mi><mo>+</mo><mi>e</mi><mo>)</mo><mo>/</mo><mi>q</mi></mrow></msqrt><mo>,</mo><mspace width="0.6em"/><mi>q</mi><mo>+</mo><msqrt><mi>δ</mi></msqrt><mo>,</mo><mspace width="0.6em"/><msqrt><mrow><mi>z</mi><mo>+</mo><mi>e</mi></mrow></msqrt><mo>}</mo></mrow><mo>,</mo></math>
+    <p>where the first term is infinite at <i>q</i> = 0. Then for every order <span class="m">1 ≤ <i>j</i> ≤ ∞</span>,</p>
+    <math display="block"><munder><mo>sup</mo><mi>g</mi></munder><mspace width="0.2em"/><mfrac><mrow><msub><mi>W</mi><mi>j</mi></msub><mo>(</mo><msub><mi>P</mi><mi>g</mi></msub><mo>,</mo><msub><mi>P</mi><msub><mi>g</mi><mo>⋆</mo></msub></msub><mo>)</mo></mrow><mi>h</mi></mfrac><mo>≍</mo><msup><mi>L</mi><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>/</mo><mi>j</mi></mrow></msup><mo>,</mo></math>
+    <p>where <i>g</i> ranges over slopes in the band with <span class="m"><i>D</i>(<i>g</i>) ≥ <i>D</i>(<i>g</i><sub>⋆</sub>) − <i>hδ</i></span> and <span class="m">|<i>V</i>(<i>g</i>) − <i>v</i>| ≤ <i>Ahe</i></span>. The constants depend only on <i>η</i>, <i>A</i>/<i>B</i>, <i>h</i><sub>0</sub>/<i>h</i> and <i>j</i>.</p>
+  </div>
+</section>
+
+<section class="wrap row" aria-labelledby="use">
+  <h2 id="use">Use in insurance</h2>
+  <div>
+    <p>Suppose a buyer picks a contract that almost minimizes the premium plus the value at risk of the loss they keep. How different can its payments be from those of the best contract? The answer depends on which contracts are allowed.</p>
+    <p>In the paper’s example, the loss is uniform on [0, 2], the value at risk is the median, the premium adds one eighth of the variance of the payment, and that variance is capped at 3/32. For contracts within <i>δ</i> of the lowest cost among those allowed, the largest standard deviation of the payment difference has order</p>
+    <ul>
+      <li><i>δ</i><sup>1/2</sup> if the insurer may cover any share of each additional unit of loss, from none to all;</li>
+      <li><i>δ</i><sup>3/4</sup> if the insurer must cover at least half of it.</li>
+    </ul>
+    <p>Nobody has checked whether the assumptions fit a real insurance market.</p>
+  </div>
+</section>
+
+<section class="wrap row" aria-labelledby="checked">
+  <h2 id="checked">What has been checked</h2>
+  <div>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Part of the paper</th><th scope="col">Verified in Lean 4</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Theorem 3.1, the main theorem</th><td>Yes, in normalized units, for every order from 1 to ∞</td></tr>
+        <tr><th scope="row">Section 4, two explicit examples</th><td>Yes</td></tr>
+        <tr><th scope="row">Section 5, slopes that can vanish</th><td>Some upper estimates</td></tr>
+        <tr><th scope="row">Section 6, insurance</th><td>A quadratic bound, but not the sharp rates</td></tr>
+        <tr><th scope="row">Supplements S1 to S4</th><td>No</td></tr>
+      </tbody>
+    </table></div>
+    <p>The <a href="https://github.com/Josh-VonNeumann/mean-median-gap#what-has-been-checked">full table</a> covers the remaining parts. Claude, a language model, also read the written proofs, tested many of the statements with separate code and found no error. That is one language model checking another. No independent expert has reviewed the work.</p>
+    <h3>What is not known</h3>
+    <ul>
+      <li>Whether the result is new. A limited <a href="https://github.com/Josh-VonNeumann/mean-median-gap/blob/main/paper/literature.md">literature search</a> found no earlier theorem with the same two-sided estimate.</li>
+      <li>Whether every cited work supports what the paper says about it. Only some were compared with their sources.</li>
+    </ul>
+    <p>If you know of earlier work or find a mistake, please <a href="https://github.com/Josh-VonNeumann/mean-median-gap/issues">open an issue</a>.</p>
+  </div>
+</section>
+
+<section class="wrap row" aria-labelledby="reuse">
+  <h2 id="reuse">Reuse it</h2>
+  <div>
+    <p>You don’t need to ask. The paper is under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and the code is under the <a href="https://github.com/Josh-VonNeumann/mean-median-gap/blob/main/LICENSE">Apache License 2.0</a>.</p>
+    <p>The <a href="https://github.com/Josh-VonNeumann/mean-median-gap/blob/main/software/lean/README.md">Lean guide</a> matches each result to its formal statement. The project is pinned to Lean 4.19.0 and Mathlib v4.19.0, so using it with a newer Mathlib will take some porting. The <a href="https://github.com/Josh-VonNeumann/mean-median-gap#running-the-checks">README</a> explains how to run every check.</p>
+    <h3>Cite</h3>
+    <div class="cite">
+<pre id="bibtex">@misc{poros2026meanmedian,
+  author = {Poros, Josh V.},
+  title  = {Sharp stability and loss of uniformity
+            for the mean--median gap},
+  year   = {2026},
+  month  = dec,
+  url    = {https://josh-vonneumann.github.io/mean-median-gap/},
+  note   = {Pen name. Written by large language models.
+            Not peer reviewed}
+}</pre>
+      <button id="copy" type="button">Copy BibTeX</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap row" aria-labelledby="open">
+  <h2 id="open">Open problems</h2>
+  <div>
+    <ul>
+      <li>Theorem 3.1 gives orders only. What is the leading constant at exact variance when <i>q</i>/<i>δ</i><sup>1/3</sup> tends to a positive limit?</li>
+      <li>What happens when the width of the band vanishes at the switch?</li>
+      <li>When the lower slope can vanish, which features of an irregular tail set the rates for orders <span class="m">1 ≤ <i>j</i> &lt; 2</span>?</li>
+      <li>What are the sharp rates near the minimum variance when the endpoint weights are positive but tend to zero?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap row" aria-labelledby="made">
+  <h2 id="made">How it was made</h2>
+  <div>
+    <p>A person chose the broad direction, for fun. Large language models did the rest: the specific problem, the literature search, the proofs, the code and the text. OpenAI ChatGPT did the main work. ChatGPT, Anthropic Claude and Google Gemini were used for testing. Claude also checked version 14, which this version is based on, and prepared the public repository and this page.</p>
+    <p>Josh V. Poros is a pen name. <i lang="grc">Πόρος</i> is Greek for a way through. Its opposite is <i>aporia</i>, the impasse in which many of Plato’s dialogues end: the question is still open, but you now know that you don’t know. In the <cite>Symposium</cite>, Poros is the father of Eros, who stands between wisdom and ignorance and so keeps searching.</p>
+  </div>
+</section>
+</main>
+
+<script src="figure.js"></script>
+</body>
+</html>
