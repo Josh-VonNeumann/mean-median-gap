@@ -42,14 +42,27 @@ Use Git, [elan](https://github.com/leanprover/elan) and a POSIX shell. From this
 sh verify.sh
 ```
 
-The script downloads missing dependencies and the Mathlib cache, builds Stability, then runs two inspection drivers. To inspect the outputs separately after the build, use
+The script downloads missing dependencies and the Mathlib cache, builds Stability, then runs two inspection drivers. The Lake files are at the top of the repository, where Lake and the package index Reservoir look for them. To inspect the outputs separately after the build, run from the top of the repository
 
 ```sh
-lake env lean -DwarningAsError=true Audit.lean
-lake env lean -DwarningAsError=true Statements.lean
+lake env lean -DwarningAsError=true software/lean/Audit.lean
+lake env lean -DwarningAsError=true software/lean/Statements.lean
 ```
 
-The recorded Linux validation used Lean 4.19.0, Mathlib v4.19.0 and the locked dependency revisions. A temporary local manifest and the Mathlib binary cache supplied dependencies. Each project module was built from source in dependency order using `lean -DwarningAsError=true -o` with a fresh project output directory. No project proof objects are distributed. The release uses the original pinned Git manifest. A fresh network bootstrap via the release script was not tested.
+The recorded Linux validation used Lean 4.19.0, Mathlib v4.19.0 and the locked dependency revisions. A temporary local manifest and the Mathlib binary cache supplied dependencies. Each project module was built from source in dependency order using `lean -DwarningAsError=true -o` with a fresh project output directory. No project proof objects are distributed. The release uses the original pinned Git manifest. On 16 December 2026 `verify.sh` also passed on Windows with newly cloned dependencies, and its two listings matched AUDIT.txt and THEOREMS.txt.
+
+## Use it in another project
+
+The project must use Lean 4.19.0 and Mathlib v4.19.0. Add this to its `lakefile.toml`:
+
+```toml
+[[require]]
+name = "gapStability"
+git = "https://github.com/Josh-VonNeumann/mean-median-gap.git"
+rev = "main"
+```
+
+Then `import LawOrders` gives the main theorem, and `import MongeValues` gives optimality of the common-rank coupling for every order p ≥ 1. The modules have short names such as `Pair` and `Switch`, which can clash with modules of the same name in your project.
 
 [The audit](AUDIT.txt) covers 972 safe declarations in 68 modules, including generated declarations. The audit rejects project axioms and checks every transitive axiom dependency against propext, Quot.sound and Classical.choice. It also reports 126 individual results. The order of the axiom names may vary. `Statements.lean` and `Audit.lean` are inspection drivers outside the module count. Neither the declaration count nor the selected result count measures the fraction of the paper verified.
 

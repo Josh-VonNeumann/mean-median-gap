@@ -1,6 +1,12 @@
 name = "gapStability"
 version = "1.1.0"
 defaultTargets = ["Stability"]
+description = "Sharp Wasserstein stability for near-maximizers of the mean-median gap. Quantiles, one-dimensional optimal transport and convex order. Proofs written by large language models."
+keywords = ["probability", "optimal-transport", "wasserstein-distance", "quantile", "stability", "insurance"]
+homepage = "https://josh-vonneumann.github.io/mean-median-gap/"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+readmeFile = "README.md"
 
 [[require]]
 name = "mathlib"
@@ -9,5 +15,6 @@ rev = "v4.19.0"
 
 [[lean_lib]]
 name = "Stability"
+srcDir = "software/lean"
 roots = ["AllOrders", "Anchor", "AnchorSq", "Association", "AtomicTail", "BandModel", "BandOrders", "BlockLip", "BlockModel", "CancBranch", "CancCeiling", "CancDivide", "CancDual", "CancEndpoint", "CancFubini", "CancIntegral", "CancMass", "CancPotential", "CancProject", "CancRange", "CancRates", "CancUpper", "CancVariance", "CancWeight", "Cancellation", "Cap", "ClipReal", "Clipped", "ClippedPower", "CommonMoment", "Cutoff", "Endpoints", "EnvelopePower", "GapBudget", "Gram", "Insurance", "LawGap", "LawOrders", "Localization", "LowerScale", "MaxCost", "Mixed", "MongeRank", "MongeValues", "Monotone", "Optimal", "Optimizer", "Pair", "PairMoment", "PowerCost", "Prescribed", "RankCone", "RankDual", "Roots", "SharpBand", "Sparse", "Stability", "StrictClip", "Switch", "TailCriterion", "TailFloor", "TailRates", "Tangent", "Transport", "TwoAtom", "Variation", "Weighted", "WindowBlocks"]
 leanOptions = {warningAsError = true}
